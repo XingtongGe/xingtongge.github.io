@@ -25,9 +25,22 @@ layout: default
     {% unless is_home %}
       <header class="editorial-header">
         {% if is_post %}
-          <a class="editorial-back" href="{{ base_path }}/year-archive/">
-            <i class="fas fa-arrow-left" aria-hidden="true"></i> Writing
-          </a>
+          <div class="editorial-topbar">
+            <a class="editorial-back" href="{{ base_path }}/year-archive/">
+              <i class="fas fa-arrow-left" aria-hidden="true"></i> Writing
+            </a>
+            {% if page.lang_switch_url %}
+              <div class="lang-switch" role="navigation" aria-label="Language switch">
+                {% if page.lang == 'en' %}
+                  <span class="lang-switch__item is-current">EN</span>
+                  <a class="lang-switch__item" href="{{ page.lang_switch_url | prepend: base_path }}">中文</a>
+                {% else %}
+                  <a class="lang-switch__item" href="{{ page.lang_switch_url | prepend: base_path }}">EN</a>
+                  <span class="lang-switch__item is-current">中文</span>
+                {% endif %}
+              </div>
+            {% endif %}
+          </div>
         {% endif %}
 
         {% if page.title %}
@@ -57,20 +70,28 @@ layout: default
     </section>
 
     {% if is_post %}
-      {% if page.previous or page.next %}
+      {% assign prev_post = page.previous %}
+      {% if prev_post and page.lang_switch_url and prev_post.url == page.lang_switch_url %}
+        {% assign prev_post = prev_post.previous %}
+      {% endif %}
+      {% assign next_post = page.next %}
+      {% if next_post and page.lang_switch_url and next_post.url == page.lang_switch_url %}
+        {% assign next_post = next_post.next %}
+      {% endif %}
+      {% if prev_post or next_post %}
         <nav class="post-pager" aria-label="Post navigation">
-          {% if page.previous %}
-            <a class="post-pager__item post-pager__item--prev" href="{{ base_path }}{{ page.previous.url }}">
+          {% if prev_post %}
+            <a class="post-pager__item post-pager__item--prev" href="{{ base_path }}{{ prev_post.url }}">
               <span class="post-pager__label">← Older</span>
-              <span class="post-pager__title">{{ page.previous.title }}</span>
+              <span class="post-pager__title">{{ prev_post.title }}</span>
             </a>
           {% else %}
             <span></span>
           {% endif %}
-          {% if page.next %}
-            <a class="post-pager__item post-pager__item--next" href="{{ base_path }}{{ page.next.url }}">
+          {% if next_post %}
+            <a class="post-pager__item post-pager__item--next" href="{{ base_path }}{{ next_post.url }}">
               <span class="post-pager__label">Newer →</span>
-              <span class="post-pager__title">{{ page.next.title }}</span>
+              <span class="post-pager__title">{{ next_post.title }}</span>
             </a>
           {% endif %}
         </nav>

@@ -213,11 +213,18 @@ html[data-theme="dark"] .site-header .theme-toggle {
   border-bottom: 1px solid var(--border);
 }
 
+.editorial-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
 .editorial-back {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  margin-bottom: 1rem;
   font-size: 0.84rem;
   font-weight: 500;
   color: var(--text-muted) !important;
@@ -226,6 +233,39 @@ html[data-theme="dark"] .site-header .theme-toggle {
 
   &:hover {
     color: var(--accent) !important;
+  }
+}
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  gap: 2px;
+}
+
+.lang-switch__item {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-muted) !important;
+  text-decoration: none !important;
+  transition: color 0.15s ease, background-color 0.15s ease !important;
+
+  &:hover {
+    color: var(--text) !important;
+  }
+
+  &.is-current {
+    background: var(--bg);
+    color: var(--text) !important;
+    box-shadow: var(--shadow-sm);
   }
 }
 

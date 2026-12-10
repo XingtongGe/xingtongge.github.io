@@ -102,7 +102,12 @@
       {% endif %}
       {% if pub.links.blog %}
         <a class="pub-btn" href="{{ pub.links.blog | prepend: base_path }}">
-          <i class="fas fa-pen-nib" aria-hidden="true"></i> Blog
+          <i class="fas fa-pen-nib" aria-hidden="true"></i> {% if pub.links.blog_zh %}Blog (EN){% else %}Blog{% endif %}
+        </a>
+      {% endif %}
+      {% if pub.links.blog_zh %}
+        <a class="pub-btn" href="{{ pub.links.blog_zh | prepend: base_path }}">
+          <i class="fas fa-pen-nib" aria-hidden="true"></i> 博客 (中文)
         </a>
       {% endif %}
     </div>

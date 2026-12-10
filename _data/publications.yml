@@ -19,7 +19,8 @@
     paper: "https://arxiv.org/abs/2609.36995"
     code: "https://github.com/XingtongGe/Saltpp"
     project: "https://xingtongge.github.io/Saltpp/"
-    blog: "/posts/2026/10/saltpp/"
+    blog: "/posts/2026/10/saltpp-en/"
+    blog_zh: "/posts/2026/10/saltpp/"
   bibtex: |
     @misc{ge2026saltpp,
       title         = {Salt++: Context-Aligned Post-Training for Few-Step Streaming Multimodal Generation},
