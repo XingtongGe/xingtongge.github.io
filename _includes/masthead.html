@@ -1,34 +1,40 @@
 {% include base_path %}
 
-<div class="masthead">
-  <div class="masthead__inner-wrap">
-    <div class="masthead__menu">
-      <nav id="site-nav" class="greedy-nav">
-        <button><div class="navicon"></div></button>
-        <ul class="visible-links">
-          <li class="masthead__menu-item masthead__menu-item--lg"><a href="{{ base_path }}/">{{ site.title }}</a></li>
-          {% for link in site.data.navigation.main %}
-            {% if link.url contains 'http' %}
-              {% assign domain = '' %}
-              {% else %}
-              {% assign domain = base_path %}
-            {% endif %}
-            <li class="masthead__menu-item"><a href="{{ domain }}{{ link.url }}">{{ link.title }}</a></li>
-          {% endfor %}
-        </ul>
-        <ul class="hidden-links hidden"></ul>
-      </nav>
-    </div>
-    <button type="button" class="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
-      <span class="icon-moon"><i class="fas fa-moon" aria-hidden="true"></i></span>
-      <span class="icon-sun"><i class="fas fa-sun" aria-hidden="true"></i></span>
-    </button>
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="site-brand" href="{{ base_path }}/">{{ site.name | default: site.title }}</a>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      {% for link in site.data.navigation.main %}
+        {% if link.url contains 'http' %}
+          {% assign href = link.url %}
+        {% else %}
+          {% assign href = link.url | prepend: base_path %}
+        {% endif %}
+        {% assign is_active = false %}
+        {% if link.url == '/year-archive/' %}
+          {% if page.url contains '/year-archive' or page.collection == 'posts' %}
+            {% assign is_active = true %}
+          {% endif %}
+        {% elsif link.url == '/cv/' %}
+          {% if page.url contains '/cv' %}
+            {% assign is_active = true %}
+          {% endif %}
+        {% endif %}
+        <a class="site-nav__link{% if is_active %} is-active{% endif %}" href="{{ href }}">{{ link.title }}</a>
+      {% endfor %}
+
+      <button type="button" class="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <span class="icon-moon"><i class="fas fa-moon" aria-hidden="true"></i></span>
+        <span class="icon-sun"><i class="fas fa-sun" aria-hidden="true"></i></span>
+      </button>
+    </nav>
   </div>
-</div>
+</header>
 
 <script>
   (function () {
-    function bind() {
+    function bindThemeToggle() {
       var btn = document.querySelector('.theme-toggle');
       if (!btn) return;
       btn.addEventListener('click', function () {
@@ -39,9 +45,9 @@
       });
     }
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', bind);
+      document.addEventListener('DOMContentLoaded', bindThemeToggle);
     } else {
-      bind();
+      bindThemeToggle();
     }
   })();
 </script>

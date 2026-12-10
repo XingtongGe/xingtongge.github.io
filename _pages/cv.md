@@ -1,66 +1,26 @@
 ---
 layout: archive
-title: "Check my cv below"
+title: "Curriculum Vitae"
+subtitle: "Last updated July 2026."
 permalink: /cv/
-author_profile: true
+author_profile: false
 redirect_from:
   - /resume
 ---
 
-[Research CV (Jul 2026)](/files/Research_CV_XingtongGe_202607.pdf)
-
-<!-- 
 {% include base_path %}
-Education
-======
-* Ph.D in Version Control Theory, GitHub University, 2018 (expected)
-* M.S. in Jekyll, GitHub University, 2014
-* B.S. in GitHub, GitHub University, 2012
 
-Work experience
-======
-* Spring 2024: Academic Pages Collaborator
-  * Github University
-  * Duties includes: Updates and improvements to template
-  * Supervisor: The Users
+<div class="cv-actions">
+  <a class="pub-btn pub-btn--primary cv-btn" href="{{ base_path }}/files/Research_CV_XingtongGe_202607.pdf" download>
+    <i class="fas fa-download" aria-hidden="true"></i> Download PDF
+  </a>
+  <a class="pub-btn cv-btn" href="{{ base_path }}/files/Research_CV_XingtongGe_202607.pdf" target="_blank" rel="noopener">
+    <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> Open in New Tab
+  </a>
+</div>
 
-* Fall 2015: Research Assistant
-  * Github University
-  * Duties included: Merging pull requests
-  * Supervisor: Professor Hub
-
-* Summer 2015: Research Assistant
-  * Github University
-  * Duties included: Tagging issues
-  * Supervisor: Professor Git
-  
-Skills
-======
-* Skill 1
-* Skill 2
-  * Sub-skill 2.1
-  * Sub-skill 2.2
-  * Sub-skill 2.3
-* Skill 3
-
-Publications
-======
-  <ul>{% for post in site.publications reversed %}
-    {% include archive-single-cv.html %}
-  {% endfor %}</ul>
-  
-Talks
-======
-  <ul>{% for post in site.talks reversed %}
-    {% include archive-single-talk-cv.html  %}
-  {% endfor %}</ul>
-  
-Teaching
-======
-  <ul>{% for post in site.teaching reversed %}
-    {% include archive-single-cv.html %}
-  {% endfor %}</ul>
-  
-Service and leadership
-======
-* Currently signed in to 43 different slack teams -->
+<div class="cv-viewer">
+  <iframe src="{{ base_path }}/files/Research_CV_XingtongGe_202607.pdf#view=FitH" title="Xingtong Ge Curriculum Vitae" loading="lazy">
+    <p>Your browser does not support inline PDFs. <a href="{{ base_path }}/files/Research_CV_XingtongGe_202607.pdf">Download the PDF here</a>.</p>
+  </iframe>
+</div>

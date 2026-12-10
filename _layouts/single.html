@@ -4,86 +4,147 @@ layout: default
 
 {% include base_path %}
 
-{% if page.header.overlay_color or page.header.overlay_image or page.header.image %}
-  {% include page__hero.html %}
+{% assign is_home = false %}
+{% if page.url == "/" or page.homepage == true %}
+  {% assign is_home = true %}
 {% endif %}
 
-{% if page.url != "/" and site.breadcrumbs %}
-  {% unless paginator %}
-    {% include breadcrumbs.html %}
-  {% endunless %}
+{% assign is_post = false %}
+{% if page.collection == 'posts' or page.id %}
+  {% assign is_post = true %}
 {% endif %}
 
-<div id="main" role="main">
-  {% include sidebar.html %}
-
-  <article class="page" itemscope itemtype="http://schema.org/CreativeWork">
+<div class="editorial-shell{% if is_post %} editorial-shell--post{% endif %}">
+  <article class="editorial-page{% if is_home %} editorial-page--home{% endif %}{% if is_post %} editorial-page--post{% endif %}"
+           itemscope itemtype="http://schema.org/CreativeWork">
     {% if page.title %}<meta itemprop="headline" content="{{ page.title | markdownify | strip_html | strip_newlines | escape_once }}">{% endif %}
     {% if page.excerpt %}<meta itemprop="description" content="{{ page.excerpt | markdownify | strip_html | strip_newlines | escape_once }}">{% endif %}
     {% if page.date %}<meta itemprop="datePublished" content="{{ page.date | date: "%B %d, %Y" }}">{% endif %}
     {% if page.modified %}<meta itemprop="dateModified" content="{{ page.modified | date: "%B %d, %Y" }}">{% endif %}
 
-    <div class="page__inner-wrap">
-      {% unless page.header.overlay_color or page.header.overlay_image %}
-        <header>
-          {% if page.title %}<h1 class="page__title" itemprop="headline">{{ page.title | markdownify | remove: "<p>" | remove: "</p>" }}</h1>{% endif %}
-          {% if page.read_time %}
-            <p class="page__meta"><i class="fa fa-clock-o" aria-hidden="true"></i> {% include read-time.html %}</p>
+    {% unless is_home %}
+      <header class="editorial-header">
+        {% if is_post %}
+          <a class="editorial-back" href="{{ base_path }}/year-archive/">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i> Writing
+          </a>
+        {% endif %}
+
+        {% if page.title %}
+          <h1 class="editorial-title" itemprop="headline">{{ page.title | markdownify | remove: "<p>" | remove: "</p>" }}</h1>
+        {% endif %}
+
+        {% if is_post %}
+          <div class="editorial-meta">
+            {% if page.date %}
+              <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%b %-d, %Y" }}</time>
+            {% endif %}
+            {% if page.tags and page.tags.size > 0 %}
+              <span class="editorial-meta__sep">·</span>
+              <span class="editorial-tags">
+                {% for tag in page.tags %}
+                  <span class="editorial-tag">{{ tag }}</span>
+                {% endfor %}
+              </span>
+            {% endif %}
+          </div>
+        {% endif %}
+      </header>
+    {% endunless %}
+
+    <section class="editorial-content{% if is_post %} prose-article{% endif %}" itemprop="text">
+      {{ content }}
+    </section>
+
+    {% if is_post %}
+      {% if page.previous or page.next %}
+        <nav class="post-pager" aria-label="Post navigation">
+          {% if page.previous %}
+            <a class="post-pager__item post-pager__item--prev" href="{{ base_path }}{{ page.previous.url }}">
+              <span class="post-pager__label">← Older</span>
+              <span class="post-pager__title">{{ page.previous.title }}</span>
+            </a>
+          {% else %}
+            <span></span>
           {% endif %}
-        {% if page.modified %}
-          <p class="page__date"><strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> {{ site.data.ui-text[site.locale].date_label | default: "Published:" }}</strong> <time datetime="{{ page.modified | date: "%Y-%m-%d" }}">{{ page.modified | date: "%B %d, %Y" }}</time></p>
-        {% endif %}
-        
-        {% if page.collection == 'teaching' %}
-          <p> {{ page.type }}, <i>{{ page.venue }}</i>, {{ page.date | default: "1900-01-01" | date: "%Y" }} </p>
-        {% elsif page.venue and page.date %}
-          <p>Published in <i>{{ page.venue }}</i>, {{ page.date | default: "1900-01-01" | date: "%Y" }} </p>
-        {% elsif page.date %}
-          <p class="page__date"><strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> {{ site.data.ui-text[site.locale].date_label | default: "Published:" }}</strong> <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | default: "1900-01-01" | date: "%B %d, %Y" }}</time></p>
-        {% endif %}    
-        </header>
-      {% endunless %}
-
-      <section class="page__content" itemprop="text">
-        {{ content }}
-
-        {% if page.citation and page.paperurl %}
-          <p style="font-size: smaller">Recommended citation: {{ page.citation }} <a href="{{ page.paperurl }}"><u>{{ page.paperurl }}</u></a></p>
-        {% elsif page.citation %}
-          <p style="font-size: smaller">Recommended citation: {{ page.citation }} </p>
-        {% endif %}
-
-        {% if page.link %}<div><a href="{{ page.link }}" class="btn">{{ site.data.ui-text[site.locale].ext_link_label | default: "Direct Link" }}</a></div>{% endif %}
-      </section>
-
-      <footer class="page__meta">
-        {% if site.data.ui-text[site.locale].meta_label %}
-          <h4 class="page__meta-title">{{ site.data.ui-text[site.locale].meta_label }}</h4>
-        {% endif %}
-        {% include page__taxonomy.html %}
-      </footer>
-
-      {% if page.share %}{% include social-share.html %}{% endif %}
-
-      {% include post_pagination.html %}
-    </div>
-
-    {% if site.comments.provider and page.comments %}
-      {% include comments.html %}
+          {% if page.next %}
+            <a class="post-pager__item post-pager__item--next" href="{{ base_path }}{{ page.next.url }}">
+              <span class="post-pager__label">Newer →</span>
+              <span class="post-pager__title">{{ page.next.title }}</span>
+            </a>
+          {% endif %}
+        </nav>
+      {% endif %}
     {% endif %}
   </article>
-
-  {% comment %}<!-- only show related on a post page when not disabled -->{% endcomment %}
-  {% if page.id and page.related and site.related_posts.size > 0 %}
-    <div class="page__related">
-      {% if site.data.ui-text[site.locale].related_label %}
-        <h4 class="page__related-title">{{ site.data.ui-text[site.locale].related_label | default: "You May Also Enjoy" }}</h4>
-      {% endif %}
-      <div class="grid__wrapper">
-        {% for post in site.related_posts limit:4 %}
-          {% include archive-single.html type="grid" %}
-        {% endfor %}
-      </div>
-    </div>
-  {% endif %}
 </div>
+
+{% if is_post %}
+  <div class="img-lightbox" id="img-lightbox" hidden role="dialog" aria-modal="true" aria-label="Image preview">
+    <button type="button" class="img-lightbox__close" aria-label="Close preview">&times;</button>
+    <img class="img-lightbox__img" src="" alt="">
+    <p class="img-lightbox__caption"></p>
+  </div>
+  <script>
+    (function () {
+      function initLightbox() {
+        var box = document.getElementById('img-lightbox');
+        if (!box) return;
+        var boxImg = box.querySelector('.img-lightbox__img');
+        var boxCap = box.querySelector('.img-lightbox__caption');
+        var closeBtn = box.querySelector('.img-lightbox__close');
+
+        function openBox(src, alt) {
+          boxImg.src = src;
+          boxImg.alt = alt || '';
+          boxCap.textContent = alt || '';
+          boxCap.style.display = alt ? '' : 'none';
+          box.hidden = false;
+          document.body.style.overflow = 'hidden';
+        }
+
+        function closeBox() {
+          box.hidden = true;
+          boxImg.src = '';
+          document.body.style.overflow = '';
+        }
+
+        document.querySelectorAll('.prose-article img').forEach(function (img) {
+          var parentLink = img.closest('a');
+          var target = parentLink || img;
+          img.classList.add('prose-figure-img');
+
+          if (img.alt && !img.closest('figure')) {
+            var fig = document.createElement('figure');
+            fig.className = 'prose-figure';
+            var cap = document.createElement('figcaption');
+            cap.textContent = img.alt;
+            var wrap = parentLink || img;
+            wrap.parentNode.insertBefore(fig, wrap);
+            fig.appendChild(wrap);
+            fig.appendChild(cap);
+          }
+
+          target.addEventListener('click', function (e) {
+            e.preventDefault();
+            openBox(parentLink ? parentLink.getAttribute('href') : img.src, img.alt);
+          });
+        });
+
+        closeBtn.addEventListener('click', closeBox);
+        box.addEventListener('click', function (e) {
+          if (e.target === box) closeBox();
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !box.hidden) closeBox();
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initLightbox);
+      } else {
+        initLightbox();
+      }
+    })();
+  </script>
+{% endif %}

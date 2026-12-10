@@ -1,0 +1,384 @@
+- id: saltpp
+  title: "Salt++: Context-Aligned Post-Training for Few-Step Streaming Multimodal Generation"
+  authors: "**Xingtong Ge**, Yutong Wang, Lunjie Zhu, Haitao Lin, Fangyu Lin, Yushi Huang, Xin Zhang, Yi Zhang, Yu Liu, Jun Zhang"
+  venue: "Preprint, 2026"
+  venue_short: "Preprint 2026"
+  venue_type: "preprint"
+  year: 2026
+  featured: true
+  first_author: true
+  topics:
+    - streaming
+    - distillation
+  topic_label: "Streaming Generation · Distillation"
+  tldr: "Decouples causal attention and few-step distillation via Causal Self-Flow and context-aligned AR–AR DMD for streaming audio-video generation."
+  poster: "/Saltpp/static/images/context.png"
+  poster_fit: "contain"
+  primary_url: "https://xingtongge.github.io/Saltpp/"
+  links:
+    paper: "https://arxiv.org/abs/2609.36995"
+    code: "https://github.com/XingtongGe/Saltpp"
+    project: "https://xingtongge.github.io/Saltpp/"
+    blog: "/posts/2026/10/saltpp/"
+  bibtex: |
+    @misc{ge2026saltpp,
+      title         = {Salt++: Context-Aligned Post-Training for Few-Step Streaming Multimodal Generation},
+      author        = {Xingtong Ge and Yutong Wang and Lunjie Zhu and Haitao Lin and Fangyu Lin and Yushi Huang and Xin Zhang and Yi Zhang and Yu Liu and Jun Zhang},
+      year          = {2026},
+      eprint        = {2609.36995},
+      archivePrefix = {arXiv},
+      primaryClass  = {cs.CV},
+      url           = {https://arxiv.org/abs/2609.36995}
+    }
+
+- id: salt
+  title: "Salt: Self-Consistent Distribution Matching with Cache-Aware Training for Fast Video Generation"
+  authors: "**Xingtong Ge**, Yi Zhang, Yushi Huang, Dailan He, Xiahong Wang, Bingqi Ma, Guanglu Song, Yu Liu, Jun Zhang"
+  venue: "European Conference on Computer Vision (ECCV), 2026"
+  venue_short: "ECCV 2026"
+  venue_type: "conference"
+  year: 2026
+  featured: true
+  first_author: true
+  topics:
+    - distillation
+    - streaming
+  topic_label: "Diffusion Distillation"
+  tldr: "Combines self-consistent distribution matching with cache-aware autoregressive training for high-fidelity few-step video generation."
+  video: "/Salt/static/videos/umbrella_ours.mp4"
+  video_preload: "metadata"
+  primary_url: "https://xingtongge.github.io/Salt/"
+  links:
+    paper: "https://arxiv.org/abs/2604.03118"
+    code: "https://github.com/XingtongGe/Salt"
+    project: "https://xingtongge.github.io/Salt/"
+  bibtex: |
+    @inproceedings{ge2026salt,
+      title     = {Salt: Self-Consistent Distribution Matching with Cache-Aware Training for Fast Video Generation},
+      author    = {Xingtong Ge and Yi Zhang and Yushi Huang and Dailan He and Xiahong Wang and Bingqi Ma and Guanglu Song and Yu Liu and Jun Zhang},
+      booktitle = {European Conference on Computer Vision (ECCV)},
+      year      = {2026}
+    }
+
+- id: senseflow
+  title: "SenseFlow: Scaling Distribution Matching for Flow-based Text-to-Image Distillation"
+  authors: "**Xingtong Ge**, Xin Zhang, Tongda Xu, Yi Zhang, Xinjie Zhang, Yan Wang, Jun Zhang"
+  venue: "The Fourteenth International Conference on Learning Representations (ICLR), 2026"
+  venue_short: "ICLR 2026"
+  venue_type: "conference"
+  year: 2026
+  featured: true
+  first_author: true
+  topics:
+    - distillation
+  topic_label: "Diffusion Distillation"
+  tldr: "Scales distribution matching distillation with implicit distribution alignment to large flow-based text-to-image models such as FLUX and SD 3.5."
+  poster: "/images/teasers/senseflow.jpg"
+  primary_url: "https://xingtongge.github.io/SenseFlow-page/"
+  links:
+    paper: "https://arxiv.org/abs/2506.00523"
+    code: "https://github.com/XingtongGe/SenseFlow"
+    project: "https://xingtongge.github.io/SenseFlow-page/"
+  bibtex: |
+    @inproceedings{ge2026senseflow,
+      title     = {SenseFlow: Scaling Distribution Matching for Flow-based Text-to-Image Distillation},
+      author    = {Xingtong Ge and Xin Zhang and Tongda Xu and Yi Zhang and Xinjie Zhang and Yan Wang and Jun Zhang},
+      booktitle = {International Conference on Learning Representations (ICLR)},
+      year      = {2026}
+    }
+
+- id: fewsteprl
+  title: "FewStepRL: Fine-tuning Few-step Diffusion Models with Reinforcement Learning"
+  authors: "Haitao Lin*, Minsi Ren*, Yang Li, **Xingtong Ge**, Zheyuan Hu, Peiyan Hu, Tailin Wu"
+  venue: "Preprint, 2026"
+  venue_short: "Preprint 2026"
+  venue_type: "preprint"
+  year: 2026
+  featured: true
+  first_author: false
+  topics:
+    - visual-rl
+  topic_label: "Visual RL"
+  tldr: "Unifies and adapts FlowGRPO, AWM, DiffusionNFT, DiffusionOPSD, and ReFL to 4-step flow-map image and video generators."
+  poster: "/images/teasers/fewsteprl.png"
+  poster_fit: "contain"
+  primary_url: "https://edapinenut.github.io/fewsteprl.page/"
+  links:
+    paper: "https://arxiv.org/abs/2611.08240"
+    project: "https://edapinenut.github.io/fewsteprl.page/"
+  bibtex: |
+    @article{lin2026fewsteprl,
+      title   = {FewStepRL: Fine-tuning Few-step Diffusion Models with Reinforcement Learning},
+      author  = {Lin, Haitao and Ren, Minsi and Li, Yang and Ge, Xingtong and Hu, Zheyuan and Hu, Peiyan and Wu, Tailin},
+      journal = {arXiv preprint arXiv:2611.08240},
+      year    = {2026}
+    }
+
+- id: radian
+  title: "Radian: Enhancing Autoregressive Video Generation via Representation Adversarial Distillation"
+  authors: "Fangyu Lin, **Xingtong Ge**, Lunjie Zhu, Yi Zhang, Zhening Liu, Tianhang Wang, Mengfei Li, Yumeng Zhang, Guanglu Song, Yu Liu, Jun Zhang"
+  venue: "Preprint, 2026"
+  venue_short: "Preprint 2026"
+  venue_type: "preprint"
+  year: 2026
+  featured: false
+  first_author: false
+  topics:
+    - streaming
+    - distillation
+  topic_label: "Streaming Video · Distillation"
+  tldr: "Complements on-policy autoregressive DMD with frozen VFM representation-space adversarial supervision over decoded frames."
+  poster: "/images/teasers/radian.png"
+  poster_fit: "contain"
+  primary_url: "https://rslinfy.github.io/Radian-Project-Page"
+  links:
+    paper: "https://arxiv.org/abs/2609.40037"
+    project: "https://rslinfy.github.io/Radian-Project-Page"
+  bibtex: |
+    @article{lin2026radian,
+      title   = {Enhancing Autoregressive Video Generation via Representation Adversarial Distillation},
+      author  = {Fangyu Lin and Xingtong Ge and Lunjie Zhu and Yi Zhang and Zhening Liu and Tianhang Wang and Mengfei Li and Yumeng Zhang and Guanglu Song and Yu Liu and Jun Zhang},
+      journal = {arXiv preprint arXiv:2609.40037},
+      year    = {2026}
+    }
+
+- id: pulsequant
+  title: "PulseQuant: Propagation-Guided Subspace Correction for 4-Bit Video Diffusion Transformers"
+  authors: "Yutong Wang, **Xingtong Ge**, Enhuai Liu, Yunke Wang, Tianfan Xue, Xinyuan Chen, Chang Xu"
+  venue: "Preprint, 2026"
+  venue_short: "Preprint 2026"
+  venue_type: "preprint"
+  year: 2026
+  featured: true
+  first_author: false
+  topics:
+    - compression
+  topic_label: "4-Bit Video Quantization"
+  tldr: "Guides 4-bit post-training quantization of video DiTs via denoising trajectory propagation risk and activation response-subspace correction."
+  poster: "/images/teasers/pulsequant.png"
+  poster_fit: "contain"
+  primary_url: "https://arxiv.org/abs/2609.33384"
+  links:
+    paper: "https://arxiv.org/abs/2609.33384"
+    code: "https://github.com/hhhh1138/PulseQuant"
+  bibtex: |
+    @article{wang2026pulsequant,
+      title   = {PulseQuant: Propagation-Guided Subspace Correction for 4-Bit Video Diffusion Transformers},
+      author  = {Yutong Wang and Xingtong Ge and Enhuai Liu and Yunke Wang and Tianfan Xue and Xinyuan Chen and Chang Xu},
+      journal = {arXiv preprint arXiv:2609.33384},
+      year    = {2026}
+    }
+
+- id: omni-liveavatar
+  title: "Omni-LiveAvatar: Minute-Level Real-Time Streaming Joint Audio-Video Avatar Generation"
+  authors: "Lunjie Zhu, **Xingtong Ge**, Fangyu Lin, Yi Zhang, Zhening Liu, Mengfei Li, Yumeng Zhang, Guanglu Song, Yu Liu, Jun Zhang"
+  venue: "Preprint, 2026"
+  venue_short: "Preprint 2026"
+  venue_type: "preprint"
+  year: 2026
+  featured: false
+  first_author: false
+  topics:
+    - streaming
+    - distillation
+  topic_label: "Streaming Generation"
+  tldr: "Enables real-time minute-level streaming audio-video avatars via progressive AR distillation and synchronized audio-video LSTM memory."
+  poster: "/images/teasers/omni-liveavatar.png"
+  poster_fit: "contain"
+  primary_url: "https://arxiv.org/abs/2608.13602"
+  links:
+    paper: "https://arxiv.org/abs/2608.13602"
+    code: "https://github.com/Aoko955/Omni-LiveAvatar"
+  bibtex: |
+    @article{zhu2026omniliveavatar,
+      title   = {Omni-LiveAvatar: Minute-Level Real-Time Streaming Joint Audio-Video Avatar Generation},
+      author  = {Lunjie Zhu and Xingtong Ge and Fangyu Lin and Yi Zhang and Zhening Liu and Mengfei Li and Yumeng Zhang and Guanglu Song and Yu Liu and Jun Zhang},
+      journal = {arXiv preprint arXiv:2608.13602},
+      year    = {2026}
+    }
+
+- id: ar-copo
+  title: "AR-CoPO: Align Autoregressive Video Generation with Contrastive Policy Optimization"
+  authors: "Dailan He, Guanlin Feng, **Xingtong Ge**, Yi Zhang, Bingqi Ma, Guanglu Song, Yu Liu, Hongsheng Li"
+  venue: "European Conference on Computer Vision (ECCV), 2026"
+  venue_short: "ECCV 2026"
+  venue_type: "conference"
+  year: 2026
+  featured: false
+  first_author: false
+  topics:
+    - visual-rl
+    - streaming
+  topic_label: "Visual RL"
+  tldr: "Adapts contrastive policy optimization to streaming autoregressive video generation via chunk-level forking and semi-on-policy training."
+  poster: "/images/teasers/ar-copo.png"
+  poster_fit: "contain"
+  primary_url: "https://arxiv.org/abs/2603.17461"
+  links:
+    paper: "https://arxiv.org/abs/2603.17461"
+  bibtex: |
+    @inproceedings{he2026arcopo,
+      title     = {AR-CoPO: Align Autoregressive Video Generation with Contrastive Policy Optimization},
+      author    = {Dailan He and Guanlin Feng and Xingtong Ge and Yi Zhang and Bingqi Ma and Guanglu Song and Yu Liu and Hongsheng Li},
+      booktitle = {European Conference on Computer Vision (ECCV)},
+      year      = {2026}
+    }
+
+- id: neighbor-grpo
+  title: "Neighbor GRPO: Contrastive ODE Policy Optimization Aligns Flow Models"
+  authors: "Dailan He, Guanlin Feng, **Xingtong Ge**, Yazhe Niu, Yi Zhang, Bingqi Ma, Guanglu Song, Yu Liu, Hongsheng Li"
+  venue: "IEEE/CVF Computer Vision and Pattern Recognition (CVPR), 2026"
+  venue_short: "CVPR 2026"
+  venue_type: "conference"
+  year: 2026
+  featured: false
+  first_author: false
+  topics:
+    - visual-rl
+  topic_label: "Visual RL"
+  tldr: "Aligns deterministic flow-matching ODE samplers without SDE conversion using initial-noise neighbor perturbation and contrastive GRPO."
+  poster: "/images/teasers/neighbor-grpo.png"
+  poster_fit: "contain"
+  primary_url: "https://arxiv.org/abs/2511.16955"
+  links:
+    paper: "https://arxiv.org/abs/2511.16955"
+  bibtex: |
+    @inproceedings{he2026neighborgrpo,
+      title     = {Neighbor GRPO: Contrastive ODE Policy Optimization Aligns Flow Models},
+      author    = {Dailan He and Guanlin Feng and Xingtong Ge and Yazhe Niu and Yi Zhang and Bingqi Ma and Guanglu Song and Yu Liu and Hongsheng Li},
+      booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+      year      = {2026}
+    }
+
+- id: linvideo
+  title: "LinVideo: A Post-Training Framework towards O(n) Attention in Efficient Video Generation"
+  authors: "Yushi Huang, **Xingtong Ge**, Ruihao Gong, Chengtao Lv, Jun Zhang"
+  venue: "IEEE/CVF Computer Vision and Pattern Recognition (CVPR), 2026"
+  venue_short: "CVPR 2026"
+  venue_type: "conference"
+  year: 2026
+  featured: false
+  first_author: false
+  topics:
+    - distillation
+  topic_label: "Diffusion Distillation"
+  tldr: "Converts quadratic self-attention layers in video diffusion models to linear attention via selective transfer and anytime distribution matching."
+  poster: "/images/teasers/linvideo.png"
+  poster_fit: "contain"
+  primary_url: "https://arxiv.org/abs/2510.08318"
+  links:
+    paper: "https://arxiv.org/abs/2510.08318"
+  bibtex: |
+    @inproceedings{huang2026linvideo,
+      title     = {LinVideo: A Post-Training Framework towards O(n) Attention in Efficient Video Generation},
+      author    = {Yushi Huang and Xingtong Ge and Ruihao Gong and Chengtao Lv and Jun Zhang},
+      booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+      year      = {2026}
+    }
+
+- id: gaussianimage
+  title: "GaussianImage: 1000 FPS Image Representation and Compression by 2D Gaussian Splatting"
+  authors: "Xinjie Zhang*, **Xingtong Ge***, Tongda Xu, Dailan He, Yan Wang, Hongwei Qin, Guo Lu, Jing Geng, Jun Zhang"
+  venue: "European Conference on Computer Vision (ECCV), 2024"
+  venue_short: "ECCV 2024"
+  venue_type: "conference"
+  year: 2024
+  featured: true
+  first_author: true
+  topics:
+    - compression
+  topic_label: "Image Representation & Compression"
+  tldr: "Introduces 2D Gaussian Splatting with accumulated summation rasterization and vector quantization for 1000+ FPS image decoding."
+  poster: "/images/teasers/gaussianimage.png"
+  poster_fit: "contain"
+  primary_url: "https://arxiv.org/abs/2403.08551"
+  links:
+    paper: "https://arxiv.org/abs/2403.08551"
+    code: "https://github.com/Xinjie-Q/GaussianImage"
+  bibtex: |
+    @inproceedings{zhang2024gaussianimage,
+      title     = {GaussianImage: 1000 FPS Image Representation and Compression by 2D Gaussian Splatting},
+      author    = {Xinjie Zhang and Xingtong Ge and Tongda Xu and Dailan He and Yan Wang and Hongwei Qin and Guo Lu and Jing Geng and Jun Zhang},
+      booktitle = {European Conference on Computer Vision (ECCV)},
+      year      = {2024}
+    }
+
+- id: taec-dvc
+  title: "Task-Aware Encoder Control for Deep Video Compression"
+  authors: "**Xingtong Ge**, Jixiang Luo, Xinjie Zhang, Tongda Xu, Guo Lu, Dailan He, Jing Geng, Yan Wang, Jun Zhang, Hongwei Qin"
+  venue: "IEEE/CVF Computer Vision and Pattern Recognition (CVPR), 2024"
+  venue_short: "CVPR 2024"
+  venue_type: "conference"
+  year: 2024
+  featured: true
+  first_author: true
+  topics:
+    - compression
+  topic_label: "Video Compression"
+  tldr: "Adapts a single pre-trained deep video codec to diverse downstream vision tasks via encoder-side mode prediction and adaptive GoP selection."
+  poster: "/images/teasers/taec-dvc.png"
+  poster_fit: "contain"
+  primary_url: "https://arxiv.org/abs/2404.04848"
+  links:
+    paper: "https://arxiv.org/abs/2404.04848"
+  bibtex: |
+    @inproceedings{ge2024taskaware,
+      title     = {Task-Aware Encoder Control for Deep Video Compression},
+      author    = {Xingtong Ge and Jixiang Luo and Xinjie Zhang and Tongda Xu and Guo Lu and Dailan He and Jing Geng and Yan Wang and Jun Zhang and Hongwei Qin},
+      booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+      year      = {2024}
+    }
+
+- id: preprocessing-icm
+  title: "Preprocessing Enhanced Image Compression for Machine Vision"
+  authors: "Guo Lu, **Xingtong Ge***, Tianxiong Zhong, Qiang Hu, Jing Geng"
+  venue: "IEEE Transactions on Circuits and Systems for Video Technology (TCSVT), 2024 (arXiv, 2022)"
+  venue_short: "TCSVT 2024"
+  venue_type: "journal"
+  year: 2024
+  featured: false
+  first_author: true
+  topics:
+    - compression
+  topic_label: "Image Compression"
+  tldr: "Enhances standard-compatible traditional codecs for downstream machine vision tasks through neural preprocessing trained via a differentiable proxy."
+  poster: "/images/teasers/preprocessing-icm.png"
+  poster_fit: "contain"
+  award: "Outstanding Bachelor's Thesis Award, BIT (2022)"
+  primary_url: "https://ieeexplore.ieee.org/abstract/document/10632166/"
+  links:
+    paper: "https://ieeexplore.ieee.org/abstract/document/10632166/"
+    code: "https://github.com/XingtongGe/PreprocessingICM"
+  bibtex: |
+    @article{lu2024preprocessing,
+      title   = {Preprocessing Enhanced Image Compression for Machine Vision},
+      author  = {Guo Lu and Xingtong Ge and Tianxiong Zhong and Qiang Hu and Jing Geng},
+      journal = {IEEE Transactions on Circuits and Systems for Video Technology},
+      year    = {2024}
+    }
+
+- id: boosting-nerv
+  title: "Boosting Neural Representations for Videos with a Conditional Decoder"
+  authors: "Xinjie Zhang, Ren Yang, Dailan He, **Xingtong Ge**, Tongda Xu, Yan Wang, Hongwei Qin, Jun Zhang"
+  venue: "IEEE/CVF Computer Vision and Pattern Recognition (CVPR), 2024"
+  venue_short: "CVPR 2024"
+  venue_type: "conference"
+  year: 2024
+  featured: false
+  first_author: false
+  topics:
+    - compression
+  topic_label: "Video Representation"
+  tldr: "Boosts implicit neural video representations with a temporal-aware affine conditional decoder and sinusoidal NeRV blocks."
+  poster: "/images/teasers/boosting-nerv.png"
+  poster_fit: "contain"
+  primary_url: "https://arxiv.org/abs/2402.18152"
+  links:
+    paper: "https://arxiv.org/abs/2402.18152"
+  bibtex: |
+    @inproceedings{zhang2024boosting,
+      title     = {Boosting Neural Representations for Videos with a Conditional Decoder},
+      author    = {Xinjie Zhang and Ren Yang and Dailan He and Xingtong Ge and Tongda Xu and Yan Wang and Hongwei Qin and Jun Zhang},
+      booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+      year      = {2024}
+    }

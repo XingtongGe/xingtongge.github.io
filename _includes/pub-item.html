@@ -1,0 +1,110 @@
+{% assign pub = include.pub %}
+{% assign mode = include.mode | default: "compact" %}
+{% assign has_media = false %}
+{% if pub.poster or pub.video %}
+  {% assign has_media = true %}
+{% endif %}
+{% if has_media %}
+  {% assign render_mode = "featured" %}
+{% else %}
+  {% assign render_mode = mode %}
+{% endif %}
+{% assign authors_html = pub.authors | replace: '**Xingtong Ge***', '<strong class="pub-me">Xingtong Ge*</strong>' | replace: '**Xingtong Ge**', '<strong class="pub-me">Xingtong Ge</strong>' %}
+{% assign pub_topics = pub.topics | default: pub.topic | join: ' ' %}
+
+<article class="pub-item pub-item--{{ render_mode }}"
+         data-topics="{{ pub_topics }}"
+         data-featured="{{ pub.featured }}"
+         data-first-author="{{ pub.first_author }}"{% if include.hidden %} hidden{% endif %}>
+
+  {% if render_mode == "featured" %}
+    <a class="pub-media{% if pub.video %} pub-media--video{% endif %}{% if pub.poster_fit == 'contain' %} pub-media--contain{% endif %}"
+       href="{{ pub.primary_url }}"
+       target="_blank"
+       rel="noopener"
+       aria-label="Preview {{ pub.title }}">
+      {% if pub.video and pub.poster %}
+        <img class="pub-media__poster" src="{{ pub.poster | prepend: base_path }}" alt="{{ pub.title }}" loading="lazy">
+        <video class="pub-media__video"
+               muted
+               loop
+               playsinline
+               preload="none"
+               data-src="{{ pub.video | prepend: base_path }}"></video>
+        <span class="pub-media__badge" aria-hidden="true">
+          <i class="fas fa-play"></i> Hover
+        </span>
+      {% elsif pub.video %}
+        <video class="pub-media__video pub-media__video--always"
+               muted
+               loop
+               playsinline
+               preload="{{ pub.video_preload | default: 'metadata' }}"
+               src="{{ pub.video | prepend: base_path }}#t=0.5"></video>
+        <span class="pub-media__badge" aria-hidden="true">
+          <i class="fas fa-play"></i> Hover
+        </span>
+      {% elsif pub.poster %}
+        <img class="pub-media__poster" src="{{ pub.poster | prepend: base_path }}" alt="{{ pub.title }}" loading="lazy">
+      {% endif %}
+    </a>
+  {% else %}
+    <div class="pub-venue-col">
+      <span class="venue-pill venue-pill--{{ pub.venue_type }}">{{ pub.venue_short }}</span>
+    </div>
+  {% endif %}
+
+  <div class="pub-body">
+    {% if render_mode == "featured" %}
+      <div class="pub-meta-top">
+        <span class="venue-pill venue-pill--{{ pub.venue_type }}">{{ pub.venue_short }}</span>
+        {% if pub.topic_label %}
+          <span class="pub-topic">{{ pub.topic_label }}</span>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <h3 class="pub-title">
+      <a href="{{ pub.primary_url }}" target="_blank" rel="noopener">{{ pub.title }}</a>
+    </h3>
+
+    <p class="pub-authors">{{ authors_html }}</p>
+
+    {% if render_mode == "featured" and pub.tldr %}
+      <p class="pub-tldr">{{ pub.tldr }}</p>
+    {% endif %}
+
+    {% if pub.award %}
+      <p class="pub-award">
+        <i class="fas fa-award" aria-hidden="true"></i> {{ pub.award }}
+      </p>
+    {% endif %}
+
+    <div class="pub-actions">
+      {% if pub.links.paper %}
+        <a class="pub-btn pub-btn--primary" href="{{ pub.links.paper }}" target="_blank" rel="noopener">
+          {% if pub.links.paper contains 'arxiv.org' %}
+            <i class="ai ai-arxiv" aria-hidden="true"></i> Paper
+          {% else %}
+            <i class="fas fa-file-lines" aria-hidden="true"></i> Paper
+          {% endif %}
+        </a>
+      {% endif %}
+      {% if pub.links.project %}
+        <a class="pub-btn" href="{{ pub.links.project }}" target="_blank" rel="noopener">
+          <i class="fas fa-globe" aria-hidden="true"></i> Project
+        </a>
+      {% endif %}
+      {% if pub.links.code %}
+        <a class="pub-btn" href="{{ pub.links.code }}" target="_blank" rel="noopener">
+          <i class="fab fa-github" aria-hidden="true"></i> Code
+        </a>
+      {% endif %}
+      {% if pub.links.blog %}
+        <a class="pub-btn" href="{{ pub.links.blog | prepend: base_path }}">
+          <i class="fas fa-pen-nib" aria-hidden="true"></i> Blog
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</article>

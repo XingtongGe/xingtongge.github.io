@@ -135,7 +135,7 @@ html[data-theme="dark"] {
     background: $d-bg;
   }
   .greedy-nav a { color: $d-text; }
-  .greedy-nav a:hover,
+  .greedy-nav a:hover { color: $d-link; }
   .greedy-nav .visible-links a:before { background: $d-link; }
   .greedy-nav button {
     background: $d-bg;

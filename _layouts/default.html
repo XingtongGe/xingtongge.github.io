@@ -11,23 +11,23 @@ layout: compress
     {% include head/custom.html %}
   </head>
 
-  <body>
+  <body class="site-body">
 
     {% include browser-upgrade.html %}
     {% include masthead.html %}
 
-    {{ content }}
+    <main class="site-main" role="main">
+      {{ content }}
+    </main>
 
     {% if page.url == "/" %}
       {% include visitor-map.html %}
     {% endif %}
 
-    <div class="page__footer">
-      <footer>
-        {% include footer/custom.html %}
-        {% include footer.html %}
-      </footer>
-    </div>
+    <footer class="site-footer">
+      {% include footer/custom.html %}
+      {% include footer.html %}
+    </footer>
 
     {% include scripts.html %}
 
