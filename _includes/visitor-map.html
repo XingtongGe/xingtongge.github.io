@@ -1,18 +1,18 @@
 {% comment %}
-  Visitor map widget. Paste any provider's embed snippet inside the
-  .visitor-map__widget div below. Toggle via site.author.enable_visitor_map
-  in _config.yml.
-
-  Active providers (2026):
-    - ClustrMaps   https://clustrmaps.com/add   (current)
-    - Flag Counter https://www.flagcounter.com/ (no signup)
+  Visitor map widget. Toggle via site.author.enable_visitor_map in _config.yml.
 {% endcomment %}
 
 {% if site.author.enable_visitor_map %}
-<div class="visitor-map">
+<section class="visitor-map" aria-label="Visitor map">
   <div class="visitor-map__label">Visitors</div>
-  <div class="visitor-map__widget">
-    <script type='text/javascript' id='clustrmaps' src='//cdn.clustrmaps.com/map_v2.js?cl=eceff4&w=430&t=m&d=vE5X59luqHRGdsILYW27wbI3r9v0i4RkxKv7sSnKU2M&co=4a5c6e&cmo=e45858&cmn=e45858&ct=ffffff'></script>
-  </div>
-</div>
+  <a class="visitor-map__widget"
+     href="https://www.visitordots.com/details/vd_PMtuorawSUS7Wq-yqwWHhcfl"
+     target="_blank"
+     rel="noopener"
+     title="View visitor statistics">
+    <img src="https://map.visitordots.com/vmap/89481146758327.png"
+         alt="Live visitor map"
+         loading="lazy">
+  </a>
+</section>
 {% endif %}
