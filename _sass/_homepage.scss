@@ -867,6 +867,12 @@ html[data-theme="dark"] .pub-media--contain {
     text-decoration-color: var(--border-strong);
     text-underline-offset: 2px;
   }
+
+  .pub-author-note {
+    color: var(--text-muted);
+    font-style: italic;
+    font-size: 0.94em;
+  }
 }
 
 .pub-tldr {

@@ -68,7 +68,7 @@
       <a href="{{ pub.primary_url }}" target="_blank" rel="noopener">{{ pub.title }}</a>
     </h3>
 
-    <p class="pub-authors">{{ authors_html }}</p>
+    <p class="pub-authors">{{ authors_html }}{% if pub.author_note %} <span class="pub-author-note">({{ pub.author_note }})</span>{% endif %}</p>
 
     {% if render_mode == "featured" and pub.tldr %}
       <p class="pub-tldr">{{ pub.tldr }}</p>

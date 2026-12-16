@@ -333,11 +333,12 @@
 - id: preprocessing-icm
   title: "Preprocessing Enhanced Image Compression for Machine Vision"
   authors: "Guo Lu, **Xingtong Ge***, Tianxiong Zhong, Qiang Hu, Jing Geng"
+  author_note: "Student first author"
   venue: "IEEE Transactions on Circuits and Systems for Video Technology (TCSVT), 2024 (arXiv, 2022)"
-  venue_short: "TCSVT 2024"
+  venue_short: "TCSVT"
   venue_type: "journal"
   year: 2024
-  featured: false
+  featured: true
   first_author: true
   topics:
     - compression
