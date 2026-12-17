@@ -22,7 +22,7 @@ redirect_from:
     </div>
 
     <p class="hero-profile__affiliation">
-      <span class="hero-affil-seg">Ph.D. Student @ <strong>HKUST</strong></span>
+      <span class="hero-affil-seg">Ph.D. Candidate @ <strong>HKUST</strong></span>
       <span class="hero-dot">·</span>
       <span class="hero-affil-seg">Research Intern @ <a href="https://hunyuan.tencent.com/" target="_blank" rel="noopener">Tencent Hunyuan</a></span>
       <span class="hero-dot">·</span>
@@ -30,7 +30,7 @@ redirect_from:
     </p>
 
     <p class="hero-profile__bio">
-      I am a Ph.D. student in Electronic and Computer Engineering at the <strong>Hong Kong University of Science and Technology (HKUST)</strong> since Fall 2025. Prior to joining HKUST, I received my M.S. in Software Engineering (2024) and B.S. in Computer Science (2022) from <strong>Beijing Institute of Technology</strong>, and worked at SenseTime Research.
+      I am a Ph.D. candidate in Electronic and Computer Engineering at the <strong>Hong Kong University of Science and Technology (HKUST)</strong> since Fall 2025. Prior to joining HKUST, I received my M.S. in Software Engineering (2024) and B.S. in Computer Science (2022) from <strong>Beijing Institute of Technology</strong>, and worked at SenseTime Research.
     </p>
 
     <div class="hero-interests">
@@ -225,7 +225,7 @@ redirect_from:
           <span class="timeline__org">The Hong Kong University of Science and Technology (HKUST)</span>
           <span class="timeline__date"><span class="timeline__current-dot" aria-hidden="true"></span>Aug 2025 – Present</span>
         </div>
-        <div class="timeline__role">Ph.D. Student, Electronic and Computer Engineering</div>
+        <div class="timeline__role">Ph.D. Candidate, Electronic and Computer Engineering</div>
       </div>
     </li>
     <li class="timeline__item timeline__item--multi">
