@@ -159,39 +159,52 @@ redirect_from:
 
   <ul class="timeline">
     <li class="timeline__item is-current">
-      <div class="timeline__main">
-        <a class="timeline__org" href="https://hunyuan.tencent.com/" target="_blank" rel="noopener">Tencent Hunyuan</a>
-        <span class="timeline__role">Research Intern</span>
+      <div class="timeline__logo">
+        <img src="{{ base_path }}/images/logos/hunyuan.svg" alt="Tencent Hunyuan" loading="lazy">
       </div>
-      <span class="timeline__date">Aug 2026 – Present</span>
+      <div class="timeline__content">
+        <div class="timeline__header">
+          <a class="timeline__org" href="https://hunyuan.tencent.com/" target="_blank" rel="noopener">Tencent Hunyuan</a>
+          <span class="timeline__date"><span class="timeline__current-dot" aria-hidden="true"></span>Aug 2026 – Present</span>
+        </div>
+        <div class="timeline__role">Research Intern</div>
+      </div>
     </li>
     <li class="timeline__item">
-      <div class="timeline__main">
-        <a class="timeline__org" href="https://vivix.ai/" target="_blank" rel="noopener">Vivix AI</a>
-        <span class="timeline__role">Research Intern</span>
+      <div class="timeline__logo">
+        <img class="timeline__logo-img--invert-dark" src="{{ base_path }}/images/logos/vivix.svg" alt="Vivix AI" loading="lazy">
       </div>
-      <span class="timeline__date">Sep 2025 – Aug 2026</span>
+      <div class="timeline__content">
+        <div class="timeline__header">
+          <a class="timeline__org" href="https://vivix.ai/" target="_blank" rel="noopener">Vivix AI</a>
+          <span class="timeline__date">Sep 2025 – Aug 2026</span>
+        </div>
+        <div class="timeline__role">Research Intern</div>
+      </div>
     </li>
-    <li class="timeline__item">
-      <div class="timeline__main">
-        <span class="timeline__org">SenseTime Research</span>
-        <span class="timeline__role">Algorithm Researcher, Basemodel Group</span>
+    <li class="timeline__item timeline__item--multi">
+      <div class="timeline__logo">
+        <img src="{{ base_path }}/images/logos/sensetime.png" alt="SenseTime Research" loading="lazy">
       </div>
-      <span class="timeline__date">Jul 2024 – Aug 2025</span>
-    </li>
-    <li class="timeline__item">
-      <div class="timeline__main">
-        <span class="timeline__org">SenseTime Research</span>
-        <span class="timeline__role">Research Intern, Basemodel Group</span>
+      <div class="timeline__content">
+        <div class="timeline__header">
+          <span class="timeline__org">SenseTime Research</span>
+        </div>
+        <div class="timeline__subroles">
+          <div class="timeline__subrole">
+            <span class="timeline__role">Algorithm Researcher, Basemodel Group</span>
+            <span class="timeline__date">Jul 2024 – Aug 2025</span>
+          </div>
+          <div class="timeline__subrole">
+            <span class="timeline__role">Research Intern, Basemodel Group</span>
+            <span class="timeline__date">Feb 2024 – Jul 2024</span>
+          </div>
+          <div class="timeline__subrole">
+            <span class="timeline__role">Research Intern, ISP &amp; Codec Group</span>
+            <span class="timeline__date">May 2023 – Jan 2024</span>
+          </div>
+        </div>
       </div>
-      <span class="timeline__date">Feb 2024 – Jul 2024</span>
-    </li>
-    <li class="timeline__item">
-      <div class="timeline__main">
-        <span class="timeline__org">SenseTime Research</span>
-        <span class="timeline__role">Research Intern, ISP &amp; Codec Group</span>
-      </div>
-      <span class="timeline__date">May 2023 – Jan 2024</span>
     </li>
   </ul>
 </section>
@@ -204,32 +217,48 @@ redirect_from:
 
   <ul class="timeline">
     <li class="timeline__item is-current">
-      <div class="timeline__main">
-        <span class="timeline__org">The Hong Kong University of Science and Technology (HKUST)</span>
-        <span class="timeline__role">Ph.D. Student, Electronic and Computer Engineering</span>
+      <div class="timeline__logo">
+        <img class="timeline__logo-img--invert-dark" src="{{ base_path }}/images/logos/hkust.svg" alt="HKUST" loading="lazy">
       </div>
-      <span class="timeline__date">Aug 2025 – Present</span>
+      <div class="timeline__content">
+        <div class="timeline__header">
+          <span class="timeline__org">The Hong Kong University of Science and Technology (HKUST)</span>
+          <span class="timeline__date"><span class="timeline__current-dot" aria-hidden="true"></span>Aug 2025 – Present</span>
+        </div>
+        <div class="timeline__role">Ph.D. Student, Electronic and Computer Engineering</div>
+      </div>
     </li>
-    <li class="timeline__item">
-      <div class="timeline__main">
-        <span class="timeline__org">Beijing Institute of Technology (BIT)</span>
-        <span class="timeline__role">M.S. in Software Engineering</span>
+    <li class="timeline__item timeline__item--multi">
+      <div class="timeline__logo">
+        <img src="{{ base_path }}/images/logos/bit.svg" alt="Beijing Institute of Technology" loading="lazy">
       </div>
-      <span class="timeline__date">Sep 2022 – Jun 2024</span>
-    </li>
-    <li class="timeline__item">
-      <div class="timeline__main">
-        <span class="timeline__org">Beijing Institute of Technology (BIT)</span>
-        <span class="timeline__role">B.S. in Computer Science</span>
+      <div class="timeline__content">
+        <div class="timeline__header">
+          <span class="timeline__org">Beijing Institute of Technology (BIT)</span>
+        </div>
+        <div class="timeline__subroles">
+          <div class="timeline__subrole">
+            <span class="timeline__role">M.S. in Software Engineering</span>
+            <span class="timeline__date">Sep 2022 – Jun 2024</span>
+          </div>
+          <div class="timeline__subrole">
+            <span class="timeline__role">B.S. in Computer Science</span>
+            <span class="timeline__date">Sep 2018 – Jun 2022</span>
+          </div>
+        </div>
       </div>
-      <span class="timeline__date">Sep 2018 – Jun 2022</span>
     </li>
     <li class="timeline__item is-subtle">
-      <div class="timeline__main">
-        <span class="timeline__org">Shijiazhuang No.2 Middle School (South Campus)</span>
-        <span class="timeline__role">High School Diploma</span>
+      <div class="timeline__logo">
+        <img src="{{ base_path }}/images/logos/sjzez.png" alt="Shijiazhuang No.2 Middle School" loading="lazy">
       </div>
-      <span class="timeline__date">Sep 2015 – Jun 2018</span>
+      <div class="timeline__content">
+        <div class="timeline__header">
+          <span class="timeline__org">Shijiazhuang No.2 Middle School (South Campus)</span>
+          <span class="timeline__date">Sep 2015 – Jun 2018</span>
+        </div>
+        <div class="timeline__role">High School Diploma</div>
+      </div>
     </li>
   </ul>
 </section>
