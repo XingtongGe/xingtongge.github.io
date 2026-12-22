@@ -4,917 +4,729 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Salt: Self-Consistent Distribution Matching with Cache-Aware Training for Fast Video Generation</title>
-  <meta name="description" content="Salt - ECCV 2026. Self-Consistent Distribution Matching with Cache-Aware Training for fast few-step video generation.">
+  <meta name="description" content="ECCV 2026. Salt combines Self-Consistent Distribution Matching Distillation (SC-DMD) with Cache-Aware Mixed-Step Training for high-fidelity 2–4 step video generation with zero inference overhead.">
 
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <!-- OpenGraph / Social Preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://xingtongge.github.io/Salt/">
+  <meta property="og:title" content="Salt: Self-Consistent Distribution Matching with Cache-Aware Training for Fast Video Generation">
+  <meta property="og:description" content="ECCV 2026 · 2-NFE beats 4-NFE baselines with zero inference overhead across Wan 2.1, Self Forcing, LongLive, and Causal Forcing.">
+  <meta property="og:image" content="https://xingtongge.github.io/Salt/static/images/og_preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Salt (ECCV 2026) — Self-Consistent DMD &amp; Cache-Aware Fast Video Generation">
+  <meta name="twitter:description" content="SC-DMD semigroup-defect regularization + Cache-Aware Mixed-Step Training for real-time 2–4 step video generation.">
+  <meta name="twitter:image" content="https://xingtongge.github.io/Salt/static/images/og_preview.jpg">
+
+  <!-- Custom SVG Favicon -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0e14'/%3E%3Ccircle cx='22' cy='24' r='6' fill='%23dc2626'/%3E%3Ccircle cx='42' cy='40' r='6' fill='%2338bdf8'/%3E%3Cpath d='M22 24 C 32 16, 44 26, 42 40' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M22 24 L 42 40' fill='none' stroke='%23f87171' stroke-width='3' stroke-dasharray='4 4' stroke-linecap='round'/%3E%3C/svg%3E">
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
 
-  <style>
-    :root {
-      --ink: #111318;
-      --muted: #58606d;
-      --paper: #ffffff;
-      --soft: #f5f7fb;
-      --line: #dfe4ec;
-      --accent: #db3b3b;
-      --cool: #2378a7;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      color: var(--ink);
-      background: var(--paper);
-      font-family: "Noto Sans", "Inter", "Segoe UI", Arial, sans-serif;
-      letter-spacing: 0;
-    }
-
-    a {
-      color: var(--cool);
-    }
-
-    .hero {
-      background: linear-gradient(180deg, #fbfcff 0%, #eef3f8 100%);
-      border-bottom: 1px solid var(--line);
-    }
-
-    .hero-body {
-      padding: 3.5rem 1.5rem 2.5rem;
-    }
-
-    .publication-title {
-      max-width: 980px;
-      margin: 0 auto;
-      font-size: 2.35rem;
-      font-weight: 750;
-      line-height: 1.18;
-    }
-
-    .publication-venue {
-      margin-top: 1rem;
-    }
-
-    .publication-authors {
-      max-width: 980px;
-      margin: 1rem auto 0;
-      font-size: 1.05rem;
-      line-height: 1.7;
-    }
-
-    .author-block {
-      display: inline-block;
-      margin: 0 .22rem;
-    }
-
-    .affiliations {
-      margin-top: .6rem;
-      color: var(--muted);
-      font-size: .95rem;
-    }
-
-    .publication-links {
-      margin-top: 1.25rem;
-    }
-
-    .publication-links .button {
-      margin: .25rem;
-      min-width: 112px;
-    }
-
-    .section {
-      padding: 2.7rem 1.5rem;
-    }
-
-    .section.is-soft {
-      background: var(--soft);
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-    }
-
-    .section.is-darkband {
-      color: #f4f7fb;
-      background: #111318;
-    }
-
-    .container.narrow {
-      max-width: 860px;
-    }
-
-    .container.wide {
-      max-width: 1120px;
-    }
-
-    .section-title {
-      color: inherit;
-      font-size: 1.55rem;
-      font-weight: 700;
-      margin-bottom: 1.1rem;
-    }
-
-    .section-subtitle {
-      color: var(--muted);
-      margin: -.45rem 0 1.3rem;
-      line-height: 1.6;
-    }
-
-    .is-darkband .section-subtitle {
-      color: #aeb8c5;
-    }
-
-    .content p {
-      font-size: 1.04rem;
-      line-height: 1.72;
-    }
-
-    .media-frame {
-      overflow: hidden;
-      border: 1px solid rgba(17, 19, 24, .1);
-      border-radius: 8px;
-      background: #050609;
-      box-shadow: 0 12px 34px rgba(17, 19, 24, .1);
-    }
-
-    .teaser-img,
-    .paper-img {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-
-    .caption {
-      color: var(--muted);
-      font-size: .92rem;
-      line-height: 1.55;
-      margin-top: .7rem;
-      text-align: center;
-    }
-
-    .is-darkband .caption {
-      color: #aeb8c5;
-    }
-
-    .highlight-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1rem;
-      margin-top: 1.3rem;
-    }
-
-    .highlight-card {
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 1rem;
-      background: #fff;
-    }
-
-    .highlight-card strong {
-      display: block;
-      color: var(--accent);
-      margin-bottom: .45rem;
-    }
-
-    .highlight-card p {
-      color: var(--muted);
-      font-size: .95rem;
-      line-height: 1.55;
-      margin: 0;
-    }
-
-    .method-panel {
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: #fff;
-      box-shadow: 0 8px 24px rgba(17, 19, 24, .08);
-      margin-top: 1rem;
-    }
-
-    .method-panel.compact {
-      max-width: 980px;
-      margin-left: auto;
-      margin-right: auto;
-    }
-
-    .video-case {
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: #fff;
-      margin-bottom: 1.35rem;
-      overflow: hidden;
-      max-width: 920px;
-      margin-left: auto;
-      margin-right: auto;
-    }
-
-    .case-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: .85rem 1rem;
-      border-bottom: 1px solid var(--line);
-      background: #fbfcff;
-    }
-
-    .case-title {
-      font-weight: 700;
-    }
-
-    .case-prompt {
-      color: var(--muted);
-      font-size: .9rem;
-      line-height: 1.45;
-      text-align: right;
-    }
-
-    .video-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0;
-    }
-
-    .video-cell {
-      min-width: 0;
-      border-right: 1px solid var(--line);
-    }
-
-    .video-cell:last-child {
-      border-right: 0;
-    }
-
-    .video-label {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 36px;
-      font-size: .86rem;
-      font-weight: 700;
-      color: #fff;
-      background: #2d3440;
-    }
-
-    .video-label.ours {
-      background: var(--accent);
-    }
-
-    video {
-      display: block;
-      width: 100%;
-      aspect-ratio: 832 / 480;
-      background: #000;
-      object-fit: cover;
-    }
-
-    .metric-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1rem;
-      margin-top: 1.1rem;
-    }
-
-    .metric-card {
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 1rem;
-      background: #fff;
-      text-align: center;
-    }
-
-    .subsection-title {
-      color: inherit;
-      font-size: 1.18rem;
-      font-weight: 700;
-      margin: 2rem 0 .75rem;
-    }
-
-    .metric-value {
-      color: var(--cool);
-      font-size: 1.65rem;
-      font-weight: 750;
-      line-height: 1;
-    }
-
-    .metric-label {
-      color: var(--muted);
-      font-size: .92rem;
-      margin-top: .55rem;
-    }
-
-    .table-block {
-      margin-top: 1.6rem;
-    }
-
-    .table-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-bottom: .55rem;
-    }
-
-    .table-note {
-      color: var(--muted);
-      font-size: .88rem;
-      line-height: 1.45;
-      margin-top: .55rem;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: #fff;
-    }
-
-    table.results-table {
-      width: 100%;
-      min-width: 780px;
-      border-collapse: collapse;
-      font-size: .88rem;
-      line-height: 1.35;
-    }
-
-    table.results-table th,
-    table.results-table td {
-      padding: .55rem .65rem;
-      border-bottom: 1px solid var(--line);
-      text-align: center;
-      vertical-align: middle;
-      white-space: nowrap;
-    }
-
-    table.results-table th:first-child,
-    table.results-table td:first-child {
-      text-align: left;
-    }
-
-    table.results-table thead th {
-      color: #262b34;
-      background: #f4f6fa;
-      font-weight: 700;
-    }
-
-    table.results-table tbody tr:last-child td {
-      border-bottom: 0;
-    }
-
-    table.results-table .group-row td {
-      color: #323946;
-      background: #eef1f6;
-      font-style: italic;
-      font-weight: 600;
-      text-align: left;
-    }
-
-    table.results-table .ours-row td:first-child {
-      font-weight: 700;
-    }
-
-    table.results-table .best {
-      font-weight: 800;
-    }
-
-    table.results-table .second {
-      text-decoration: underline;
-      text-underline-offset: 2px;
-    }
-
-    .bibtex-box {
-      overflow-x: auto;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: #f8fafc;
-      padding: 1.1rem;
-      font-size: .9rem;
-    }
-
-    .bibtex-box pre {
-      margin: 0;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    footer.footer {
-      padding: 2rem 1.5rem;
-      background: #111318;
-      color: #aeb8c5;
-    }
-
-    footer a {
-      color: #dce7f3;
-    }
-
-    @media (max-width: 900px) {
-      .publication-title {
-        font-size: 1.85rem;
-      }
-
-      .highlight-grid,
-      .metric-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .case-header {
-        display: block;
-      }
-
-      .case-prompt {
-        margin-top: .35rem;
-        text-align: left;
-      }
-    }
-
-    @media (max-width: 680px) {
-      .hero-body {
-        padding-top: 2.4rem;
-      }
-
-      .publication-title {
-        font-size: 1.45rem;
-      }
-
-      .video-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .video-cell,
-      .video-cell:last-child {
-        border-right: 0;
-        border-bottom: 1px solid var(--line);
-      }
-
-      .video-cell:last-child {
-        border-bottom: 0;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="static/css/style.css">
 </head>
 
 <body>
-  <section class="hero">
-    <div class="hero-body">
-      <div class="container has-text-centered">
-        <h1 class="publication-title">
-          Salt: Self-Consistent Distribution Matching with Cache-Aware Training for Fast Video Generation
-        </h1>
-        <div class="publication-venue">
-          <span class="tag is-danger is-medium">ECCV 2026</span>
+
+<!-- Sticky Navigation -->
+<header class="top-nav">
+  <div class="container wide nav-inner">
+    <a class="nav-brand" href="#top">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>Salt</span>
+      <span class="nav-venue">ECCV 2026</span>
+    </a>
+    <nav class="nav-links" aria-label="Section navigation">
+      <a href="#showcase">Video Demo</a>
+      <a href="#abstract">Abstract</a>
+      <a href="#method">Method</a>
+      <a href="#consistency">2/4/8-Step</a>
+      <a href="#results">Results</a>
+      <a href="#ablations">Ablations</a>
+      <a href="#bibtex">BibTeX</a>
+      <a class="nav-series-link" href="../Saltpp/">Salt++ &nearr;</a>
+    </nav>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero" id="top">
+  <div class="container">
+    <div class="hero-inner">
+      <div class="hero-badges">
+        <span class="badge badge-venue"><i class="fas fa-award"></i> ECCV 2026</span>
+        <span class="badge badge-cool"><i class="fas fa-bolt"></i> 2–4 NFE &middot; Zero Inference Overhead</span>
+        <span class="badge badge-series">
+          DMD Series:
+          <a href="https://xingtongge.github.io/SenseFlow-page/" target="_blank" rel="noopener noreferrer">SenseFlow</a> &rarr;
+          <strong>Salt</strong> &rarr;
+          <a href="../Saltpp/">Salt++</a>
+        </span>
+      </div>
+
+      <h1 class="pub-title">
+        <span class="title-brand">Salt</span>: Self-Consistent Distribution Matching with Cache-Aware Training for Fast Video Generation
+      </h1>
+
+      <p class="pub-tagline">
+        Bridging DMD sharpness with <strong>semigroup self-consistency (SC-DMD)</strong> and <strong>cache-aware mixed-step rollouts</strong> &mdash; achieving higher video quality at <strong>2 NFE</strong> than 4-NFE baselines across non-autoregressive and real-time autoregressive paradigms.
+      </p>
+
+      <div class="pub-authors">
+        <span class="author-block"><a href="https://xingtongge.github.io" target="_blank" rel="noopener noreferrer">Xingtong Ge</a><sup>1,2</sup>,</span>
+        <span class="author-block"><a href="https://zhangyi-3.github.io" target="_blank" rel="noopener noreferrer">Yi Zhang</a><sup>2</sup>,</span>
+        <span class="author-block"><a href="https://harahan.github.io/" target="_blank" rel="noopener noreferrer">Yushi Huang</a><sup>1</sup>,</span>
+        <span class="author-block"><a href="https://scholar.google.com/citations?user=f5MTTy4AAAAJ&amp;hl=zh-CN" target="_blank" rel="noopener noreferrer">Dailan He</a><sup>2</sup>,</span>
+        <span class="author-block">Xiahong Wang<sup>2</sup>,</span>
+        <span class="author-block"><a href="https://mabingqi.github.io/" target="_blank" rel="noopener noreferrer">Bingqi Ma</a><sup>2</sup>,</span>
+        <span class="author-block"><a href="https://songguanglu.github.io/" target="_blank" rel="noopener noreferrer">Guanglu Song</a><sup>2</sup>,</span>
+        <span class="author-block"><a href="https://liuyu.us/" target="_blank" rel="noopener noreferrer">Yu Liu</a><sup>2</sup>,</span>
+        <span class="author-block"><a href="https://eejzhang.people.ust.hk/" target="_blank" rel="noopener noreferrer">Jun Zhang</a><sup>1*</sup></span>
+      </div>
+
+      <div class="pub-affiliations">
+        <span><sup>1</sup>Hong Kong University of Science and Technology</span>
+        <span><sup>2</sup>Vivix Group Limited</span>
+        <span style="opacity:0.8;"><sup>*</sup>Corresponding author</span>
+      </div>
+
+      <div class="pub-links">
+        <a class="btn btn-primary" href="https://arxiv.org/abs/2604.03118" target="_blank" rel="noopener noreferrer">
+          <i class="ai ai-arxiv"></i><span>arXiv Paper</span>
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/XingtongGe/Salt" target="_blank" rel="noopener noreferrer">
+          <i class="fab fa-github"></i><span>Code</span>
+        </a>
+        <a class="btn btn-accent" href="#showcase">
+          <i class="fas fa-play"></i><span>Synced Video Demos</span>
+        </a>
+        <a class="btn btn-secondary" href="#consistency">
+          <i class="fas fa-layer-group"></i><span>2/4/8-Step Matrix</span>
+        </a>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-card">
+          <div class="kpi-val"><span class="c-red">2 NFE</span> &gt; 4 NFE</div>
+          <div class="kpi-label">2-step Salt (84.80) outperforms 4-step Causal Forcing baseline (84.62)</div>
         </div>
-        <div class="publication-authors">
-          <span class="author-block"><a href="https://xingtongge.github.io" target="_blank">Xingtong Ge</a><sup>1,2</sup>,</span>
-          <span class="author-block"><a href="https://zhangyi-3.github.io" target="_blank">Yi Zhang</a><sup>2</sup>,</span>
-          <span class="author-block"><a href="https://harahan.github.io/" target="_blank">Yushi Huang</a><sup>1</sup>,</span>
-          <span class="author-block"><a href="https://scholar.google.com/citations?user=f5MTTy4AAAAJ&hl=zh-CN" target="_blank">Dailan He</a><sup>2</sup>,</span>
-          <span class="author-block">Xiahong Wang<sup>2</sup>,</span>
-          <span class="author-block"><a href="https://mabingqi.github.io/" target="_blank">Bingqi Ma</a><sup>2</sup>,</span>
-          <span class="author-block"><a href="https://songguanglu.github.io/" target="_blank">Guanglu Song</a><sup>2</sup>,</span>
-          <span class="author-block"><a href="https://liuyu.us/" target="_blank">Yu Liu</a><sup>2</sup>,</span>
-          <span class="author-block"><a href="https://eejzhang.people.ust.hk/" target="_blank">Jun Zhang</a><sup>1</sup></span>
+        <div class="kpi-card">
+          <div class="kpi-val"><span class="c-blue">93.90</span> I2V</div>
+          <div class="kpi-label">Best VBench-I2V score on 14B Wan 2.1 I2V at 4 NFE</div>
         </div>
-        <div class="affiliations">
-          <sup>1</sup>Hong Kong University of Science and Technology &nbsp;
-          <sup>2</sup>Vivix Group Limited
+        <div class="kpi-card">
+          <div class="kpi-val"><span class="c-red">85.08</span> / <span class="c-blue">79.27</span></div>
+          <div class="kpi-label">Best VBench 5s AR (Causal Forcing) &amp; 30s LongLive rollouts</div>
         </div>
-        <div class="publication-links">
-          <a class="button is-rounded is-dark" href="https://arxiv.org/abs/2604.03118" target="_blank">
-            <span class="icon"><i class="ai ai-arxiv"></i></span><span>arXiv</span>
-          </a>
-          <a class="button is-rounded is-dark" href="https://github.com/XingtongGe/Salt" target="_blank">
-            <span class="icon"><i class="fab fa-github"></i></span><span>Code</span>
-          </a>
-          <a class="button is-rounded is-dark" href="#videos">
-            <span class="icon"><i class="fas fa-play"></i></span><span>Videos</span>
-          </a>
+        <div class="kpi-card">
+          <div class="kpi-val"><span class="c-blue">0%</span> Overhead</div>
+          <div class="kpi-label">Pure training-time regularization; plug-and-play with any KV-cache</div>
         </div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="section">
-    <div class="container wide">
-      <div class="media-frame">
-        <img class="teaser-img" src="static/images/teaser.jpg" alt="Qualitative results from Salt for fast video generation">
-      </div>
-      <p class="caption">
-        Salt improves few-step video generation quality and temporal stability for both non-autoregressive and autoregressive settings.
+<!-- Dark Cinema Synchronized Video Showcase -->
+<section class="section is-cinema" id="showcase">
+  <div class="container wide">
+    <div class="section-header">
+      <span class="section-kicker">01 / Qualitative Video Comparisons</span>
+      <h2 class="section-title">Causal Forcing vs. Salt</h2>
+      <p class="section-desc">
+        Compare matched 832&times;480 rollouts with <strong>synchronized playback</strong>. Switch between <strong>Side-by-Side</strong> and <strong>Live Curtain Wipe</strong>, scrub the shared timeline, or inspect temporal smoothness at <strong>0.5&times; slow motion</strong>.
       </p>
     </div>
-  </section>
 
-  <section class="section is-soft">
-    <div class="container narrow">
+    <div class="cinema-shell">
+      <div class="cinema-toolbar">
+        <div class="case-pills" id="case-pills" role="tablist" aria-label="Select video case"></div>
+        <div class="mode-switch" role="group" aria-label="Comparison view mode">
+          <button type="button" class="mode-btn active" data-demo-mode="dual">
+            <i class="fas fa-columns"></i> Side-by-Side
+          </button>
+          <button type="button" class="mode-btn" data-demo-mode="wipe">
+            <i class="fas fa-sliders"></i> Live Curtain Wipe
+          </button>
+        </div>
+      </div>
+
+      <div class="cinema-prompt-bar">
+        <span class="prompt-tag">Prompt</span>
+        <span id="cinema-prompt-text"></span>
+      </div>
+
+      <!-- Mode A: Side-by-Side Synced -->
+      <div class="dual-video-grid" id="dual-video-grid">
+        <div class="v-card">
+          <div class="v-card-head">
+            <span>Causal Forcing (Baseline)</span>
+            <span class="v-badge-mono">4-Step &middot; 832&times;480</span>
+          </div>
+          <video id="v-base-dual" muted loop playsinline preload="auto"></video>
+        </div>
+        <div class="v-card is-ours">
+          <div class="v-card-head">
+            <span>Salt (Ours)</span>
+            <span class="v-badge-mono">4-Step &middot; 832&times;480</span>
+          </div>
+          <video id="v-ours-dual" muted loop playsinline preload="auto"></video>
+        </div>
+      </div>
+
+      <!-- Mode B: Live Split-Screen Curtain Wipe -->
+      <div class="wipe-stage-wrap hidden" id="wipe-stage-wrap">
+        <div class="wipe-stage" id="wipe-stage" aria-label="Draggable live video comparison curtain">
+          <video id="v-ours-wipe" muted loop playsinline preload="auto"></video>
+          <div class="wipe-before-clip" id="wipe-before-clip">
+            <video id="v-base-wipe" muted loop playsinline preload="auto"></video>
+          </div>
+          <div class="wipe-line" id="wipe-line">
+            <div class="wipe-knob"><i class="fas fa-arrows-left-right"></i></div>
+          </div>
+          <span class="wipe-pill wipe-pill-left">Causal Forcing</span>
+          <span class="wipe-pill wipe-pill-right">Salt (Ours)</span>
+        </div>
+      </div>
+
+      <!-- Unified Synced Transport Controls -->
+      <div class="transport-bar">
+        <button type="button" class="t-btn" id="demo-play-btn"><i class="fas fa-pause"></i> Pause</button>
+        <button type="button" class="t-btn" id="demo-restart-btn"><i class="fas fa-rotate-left"></i> Restart</button>
+        <button type="button" class="t-btn" id="demo-slow-btn"><i class="fas fa-gauge-simple-low"></i> 0.5&times;</button>
+        <input type="range" class="t-scrubber" id="demo-scrubber" min="0" max="1000" value="0" aria-label="Synchronized video timeline">
+        <span class="t-time" id="demo-time">0.00s / 5.06s</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Abstract & Multi-Backbone Highlights -->
+<section class="section is-soft" id="abstract">
+  <div class="container narrow">
+    <div class="section-header">
+      <span class="section-kicker">02 / Overview</span>
       <h2 class="section-title">Abstract</h2>
-      <div class="content">
-        <p>
-          Distilling video generation models to extremely low inference budgets is crucial for real-time deployment, yet remains difficult. Trajectory-style consistency distillation can become conservative under complex video dynamics, while Distribution Matching Distillation (DMD) produces sharper samples but lacks an explicit constraint on how denoising updates compose across timesteps. Salt addresses this gap with Self-Consistent Distribution Matching Distillation (SC-DMD), which regularizes the endpoint-consistent composition of consecutive denoising updates. For real-time autoregressive video generation, Salt further treats the KV cache as a quality-parameterized condition and introduces Cache-Distribution-Aware training with multi-step rollouts and cache-conditioned feature alignment. Across non-autoregressive and autoregressive backbones, Salt improves low-NFE video generation while adding no inference overhead.
+    </div>
+
+    <p class="abstract-text">
+      Distilling video generation models to extremely low inference budgets (e.g., <strong>2–4 NFEs</strong>) is crucial for real-time deployment, yet remains challenging. Trajectory-style consistency distillation often becomes conservative under complex video dynamics, yielding over-smoothed appearance and weak motion. Distribution Matching Distillation (DMD) recovers sharp, mode-seeking samples, but its local per-timestep supervision lacks any constraint on how denoising updates compose sequentially &mdash; a <strong>compositionality deficit</strong> that causes multi-step rollouts to drift. To resolve this, we introduce <strong>Self-Consistent Distribution Matching Distillation (SC-DMD)</strong>, which regularizes the semigroup defect between direct and composed denoising updates while keeping DMD as the primary alignment driver. For real-time autoregressive video generation, we further treat the KV cache as a quality-parameterized condition and propose <strong>Cache-Distribution-Aware training</strong> with mixed-step rollouts (<em>K</em> &isin; {2, 4, 8}) and cache-conditioned relational feature alignment. Across both non-autoregressive (Wan 2.1) and autoregressive paradigms (Self Forcing, LongLive, Causal Forcing), <strong>Salt</strong> consistently improves low-NFE quality and long-horizon stability with <strong>zero inference overhead</strong>.
+    </p>
+
+    <div class="highlight-grid">
+      <div class="highlight-card is-red">
+        <strong>Compositionality Deficit &rarr; SC-DMD</strong>
+        <p>Penalizes the semigroup defect between 1-step direct jumps and 2-step composed updates, locking multi-step rollout coherence.</p>
+      </div>
+      <div class="highlight-card">
+        <strong>DMD Sharpness Preserved</strong>
+        <p>Retains distribution matching as the primary driver, avoiding the over-smoothed mode-averaging of pure trajectory losses in video.</p>
+      </div>
+      <div class="highlight-card is-red">
+        <strong>Cache-Aware Mixed-Step AR</strong>
+        <p>Alternates <em>K</em> &isin; {2, 4, 8} rollouts to cover diverse KV-cache qualities and transfers high-step relational features (2&rarr;4, 4&rarr;8) to low steps.</p>
+      </div>
+    </div>
+
+    <div class="teaser-frame">
+      <img src="static/images/teaser.jpg" loading="lazy" decoding="async"
+           alt="Qualitative highlights across LongLive and Self Forcing for few-step and long-horizon video generation"
+           data-zoom data-meta="Salt Qualitative Highlights (Paper Teaser)"
+           data-caption="Top: Close-up snowflake on woolen mitten showing crisp crystal texture and stable lighting. Bottom: 30-second steam locomotive tracking shot comparing LongLive vs. Ours-LongLive and Self Forcing vs. Ours-SF.">
+      <p class="fig-caption">
+        <strong>Cross-Backbone &amp; Long-Horizon Highlights:</strong> Salt enhances temporal stability, crystal-sharp textures, and 30-second rollout coherence across both <strong>LongLive</strong> and <strong>Self Forcing</strong> (click to zoom).
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- Method -->
+<section class="section" id="method">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-kicker">03 / Method</span>
+      <h2 class="section-title">SC-DMD &amp; Cache-Distribution-Aware Training</h2>
+      <p class="section-desc">
+        Two complementary training-time regularizers that cure multi-step composition drift and autoregressive KV-cache degradation without touching inference architecture.
+      </p>
+    </div>
+
+    <div class="method-stack">
+      <!-- SC-DMD -->
+      <div class="method-card">
+        <span class="method-pill">Part 01 &middot; Non-AR &amp; AR Denoising</span>
+        <h3 class="method-name">SC-DMD: Semigroup-Defect Regularization</h3>
+        <p class="method-body">
+          For an exact flow map &Phi;<sup><em>t&rarr;s</em></sup>, consecutive transport satisfies the semigroup law &Phi;<sup><em>t&rarr;s</em></sup> = &Phi;<sup><em>u&rarr;s</em></sup> &#8728; &Phi;<sup><em>t&rarr;u</em></sup>. On a finer training grid <em>T</em><sub>train</sub>, SC-DMD samples triples <em>t<sub>s</sub></em> &gt; <em>t<sub>m</sub></em> &gt; <em>t<sub>e</sub></em> (with <em>t<sub>e</sub></em> anchored on the inference schedule) and aligns the direct student Euler step with the composed two-step endpoint:
+        </p>
+        <div class="math-grid">
+          <div class="math-pill">
+            <span class="math-pill-label">Eq. (8) &middot; Semigroup-Defect Loss</span>
+            <i>L</i><sub>SC</sub> = E [ &Vert; &Psi;<sub>&theta;</sub><sup><i>t<sub>s</sub>&rarr;t<sub>e</sub></i></sup>(<i>x<sub>t<sub>s</sub></sub></i>) &minus; &Psi;<sub>&theta;</sub><sup><i>t<sub>m</sub>&rarr;t<sub>e</sub></i></sup>(&Psi;<sub>&theta;</sub><sup><i>t<sub>s</sub>&rarr;t<sub>m</sub></i></sup>(<i>x<sub>t<sub>s</sub></sub></i>)) &Vert;<sub>2</sub><sup>2</sup> ]
+          </div>
+          <div class="math-pill is-red">
+            <span class="math-pill-label">Eq. (10) &middot; SC-DMD Objective</span>
+            min<sub>&theta;</sub> <i>L</i><sub>DMD</sub>(&theta;; &psi;) + &lambda;<sub>SC</sub> <i>L</i><sub>SC</sub>(&theta;)
+          </div>
+        </div>
+        <div class="method-img-wrap compact">
+          <img src="static/images/scdmd_overview.png" loading="lazy" decoding="async"
+               alt="Conceptual comparison of Consistency Distillation, Shortcut Model, DMD, and SC-DMD"
+               data-zoom data-meta="SC-DMD Conceptual Comparison (Paper Fig. 2)"
+               data-caption="(a) Consistency distillation maps all points to x_0; (b) Shortcut models use pure trajectory self-distillation; (c) DMD lacks composition constraints; (d) SC-DMD preserves DMD as the primary alignment signal while adding semigroup-defect regularization.">
+        </div>
+        <p class="fig-caption">
+          <strong>Fig. 2:</strong> SC-DMD retains distribution matching as the primary driver of sharpness while imposing structural semigroup consistency across composed denoising updates.
         </p>
       </div>
 
-      <div class="highlight-grid">
-        <div class="highlight-card">
-          <strong>Compositional Regularization</strong>
-          <p>SC-DMD penalizes the semigroup defect between direct and composed denoising updates, improving multi-step rollout coherence.</p>
+      <!-- Cache-Aware AR -->
+      <div class="method-card">
+        <span class="method-pill is-red">Part 02 &middot; Real-Time Autoregressive Rollouts</span>
+        <h3 class="method-name">Salt: Cache-Aware Mixed-Step Autoregressive Training</h3>
+        <p class="method-body">
+          In streaming autoregressive generation, each chunk conditions on a model-generated KV cache whose fidelity varies with rollout step count. Salt samples <em>K</em> &isin; {2, 4, 8} per iteration so the generator and critic observe diverse cache qualities, applies <em>L</em><sub>SC</sub> on the longest chain (<em>K</em> = 8), and aligns low-step rollouts (<em>K</em> &isin; {2, 4}) toward stronger reference caches (2&rarr;4, 4&rarr;8) via margin-relaxed spatial token relation matrices <em>R<sub>f</sub></em>:
+        </p>
+        <div class="math-grid">
+          <div class="math-pill is-red" style="grid-column: 1 / -1;">
+            <span class="math-pill-label">Eq. (13) &middot; Complete Autoregressive Distillation Objective</span>
+            min<sub>&theta;</sub> <i>L</i><sub>DMD</sub>(&theta;; &psi;) + &lambda;<sub>SC</sub> <i>L</i><sub>SC</sub>(&theta;) &middot; <b>1</b><sub>[<i>K</i>=8]</sub> + &lambda;<sub>align</sub> <i>L</i><sub>align</sub>(&theta;) &middot; <b>1</b><sub>[<i>K</i>&isin;{2,4}]</sub>
+          </div>
         </div>
-        <div class="highlight-card">
-          <strong>Distribution Matching</strong>
-          <p>The method keeps DMD as the primary alignment signal, preserving sharpness and avoiding over-smoothed trajectory averages.</p>
+        <div class="method-img-wrap">
+          <img src="static/images/salt_overview.png" loading="lazy" decoding="async"
+               alt="Overview of Salt cache-aware mixed-step autoregressive training"
+               data-zoom data-meta="Salt Cache-Aware Mixed-Step Training (Paper Fig. 3)"
+               data-caption="Left: Sample K in {8, 4, 2} few-step trajectories. Middle: Chunk-wise denoising with KV cache and SC-DMD semigroup regularization. Right: DMD loss paired with reference-branch cache-conditioned relational alignment L_align.">
         </div>
-        <div class="highlight-card">
-          <strong>Cache-Aware Training</strong>
-          <p>Mixed-step autoregressive rollouts expose the model to varying cache quality and transfer high-step features to low-step outputs.</p>
-        </div>
+        <p class="fig-caption">
+          <strong>Fig. 3:</strong> Mixed-step rollouts expose the model to varying KV-cache qualities while transferring richer high-step spatial relational features to 2-step and 4-step predictions.
+        </p>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="section">
-    <div class="container wide">
-      <h2 class="section-title has-text-centered">Method Overview</h2>
-      <p class="section-subtitle has-text-centered">
-        Salt combines SC-DMD for compositional few-step denoising with cache-aware mixed-step autoregressive training.
-      </p>
-
-      <h3 class="subsection-title has-text-centered">SC-DMD: Semigroup-Defect Regularization</h3>
-      <div class="method-panel compact">
-        <img class="paper-img" src="static/images/scdmd_overview.png" alt="Conceptual comparison between consistency distillation, shortcut models, DMD, and SC-DMD">
-      </div>
-      <p class="caption">
-        SC-DMD keeps distribution matching as the primary objective while adding a self-consistency regularizer on composed denoising updates.
-      </p>
-
-      <h3 class="subsection-title has-text-centered">Salt: Cache-Aware Mixed-Step Training</h3>
-      <div class="method-panel">
-        <img class="paper-img" src="static/images/salt_overview.png" alt="Overview of Salt cache-aware mixed-step autoregressive training">
-      </div>
-      <p class="caption">
-        Salt samples few-step trajectories, applies SC-DMD over denoising chunks, and aligns low-quality cache rollouts with high-quality references.
+<!-- Self-Consistency Across 2 / 4 / 8 Euler Steps -->
+<section class="section is-soft" id="consistency">
+  <div class="container wide">
+    <div class="section-header">
+      <span class="section-kicker">04 / Semigroup Self-Consistency Live</span>
+      <h2 class="section-title">Why Vanilla DMD Drifts Across Step Counts &mdash; and SC-DMD Doesn't</h2>
+      <p class="section-desc">
+        Vanilla DMD supervises each noise level independently, causing structural drift as Euler sampling moves across 2, 4, and 8 steps. <strong>SC-DMD</strong> enforces semigroup composition so structure stays consistent across step budgets.
       </p>
     </div>
-  </section>
 
-  <section id="videos" class="section">
-    <div class="container wide">
-      <h2 class="section-title has-text-centered">Video Comparisons</h2>
-      <p class="section-subtitle has-text-centered">
-        Qualitative comparisons between the Causal Forcing baseline and Salt under the same prompts.
-      </p>
-
-      <div class="video-case">
-        <div class="case-header">
-          <div class="case-title">Case 1</div>
-          <div class="case-prompt">A couple in formal evening wear going home get caught in a heavy downpour with umbrellas, featuring a steady and smooth perspective.</div>
+    <div class="sc-card">
+      <div class="sc-toolbar">
+        <div>
+          <strong style="color:#fff; font-family:var(--font-display); font-size:1.05rem;">Euler 2-Step &middot; 4-Step &middot; 8-Step Comparison</strong>
+          <div style="font-size:0.82rem; color:var(--cinema-muted); margin-top:2px;">Same prompt, same noise, identical Euler sampler &mdash; synchronized playback across all step counts.</div>
         </div>
-        <div class="video-grid">
-          <div class="video-cell">
-            <div class="video-label">Causal Forcing</div>
-            <video src="static/videos/umbrella_baseline.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+        <div class="mode-switch" role="group" aria-label="Self-consistency view mode">
+          <button type="button" class="mode-btn active" data-sc-mode="matrix">
+            <i class="fas fa-table-cells"></i> 2/4/8 Matrix (All 6)
+          </button>
+          <button type="button" class="mode-btn" data-sc-mode="stepper">
+            <i class="fas fa-sliders"></i> In-Place Step Switcher
+          </button>
+        </div>
+      </div>
+
+      <!-- View 1: All 6 Synced Matrix -->
+      <div class="sc-matrix-wrap" id="sc-matrix-wrap">
+        <div class="sc-row-label">
+          <span class="tag-dmd">Vanilla DMD</span>
+          <span class="sc-row-note">Notice layout &amp; detail drift across 2 &rarr; 4 &rarr; 8 steps</span>
+        </div>
+        <div class="sc-grid-3">
+          <div class="sc-cell">
+            <div class="sc-cell-head"><span>DMD</span><span>2-Step Euler</span></div>
+            <video src="static/videos/sc_euler_2step_dmd.mp4" muted loop playsinline preload="metadata"></video>
           </div>
-          <div class="video-cell">
-            <div class="video-label ours">Salt</div>
-            <video src="static/videos/umbrella_ours.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+          <div class="sc-cell">
+            <div class="sc-cell-head"><span>DMD</span><span>4-Step Euler</span></div>
+            <video src="static/videos/sc_euler_4step_dmd.mp4" muted loop playsinline preload="metadata"></video>
+          </div>
+          <div class="sc-cell">
+            <div class="sc-cell-head"><span>DMD</span><span>8-Step Euler</span></div>
+            <video src="static/videos/sc_euler_8step_dmd.mp4" muted loop playsinline preload="metadata"></video>
+          </div>
+        </div>
+
+        <div class="sc-row-label">
+          <span class="tag-ours">SC-DMD (Ours)</span>
+          <span class="sc-row-note">Consistent geometry, motion &amp; crisp detail from 2 to 8 steps</span>
+        </div>
+        <div class="sc-grid-3">
+          <div class="sc-cell is-ours">
+            <div class="sc-cell-head"><span>SC-DMD (Ours)</span><span>2-Step Euler</span></div>
+            <video src="static/videos/sc_euler_2step_scdmd.mp4" muted loop playsinline preload="metadata"></video>
+          </div>
+          <div class="sc-cell is-ours">
+            <div class="sc-cell-head"><span>SC-DMD (Ours)</span><span>4-Step Euler</span></div>
+            <video src="static/videos/sc_euler_4step_scdmd.mp4" muted loop playsinline preload="metadata"></video>
+          </div>
+          <div class="sc-cell is-ours">
+            <div class="sc-cell-head"><span>SC-DMD (Ours)</span><span>8-Step Euler</span></div>
+            <video src="static/videos/sc_euler_8step_scdmd.mp4" muted loop playsinline preload="metadata"></video>
           </div>
         </div>
       </div>
 
-      <div class="video-case">
-        <div class="case-header">
-          <div class="case-title">Case 2</div>
-          <div class="case-prompt">A raccoon dressed in suit playing the trumpet, stage background.</div>
-        </div>
-        <div class="video-grid">
-          <div class="video-cell">
-            <div class="video-label">Causal Forcing</div>
-            <video src="static/videos/stage_baseline.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+      <!-- View 2: In-Place Step Switcher (preserves exact timestamp!) -->
+      <div class="sc-stepper-wrap hidden" id="sc-stepper-wrap">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
+          <div class="step-pills" role="tablist" aria-label="Choose Euler step count">
+            <button type="button" class="step-pill" data-sc-step="2">2-Step Euler</button>
+            <button type="button" class="step-pill active" data-sc-step="4">4-Step Euler</button>
+            <button type="button" class="step-pill" data-sc-step="8">8-Step Euler</button>
           </div>
-          <div class="video-cell">
-            <div class="video-label ours">Salt</div>
-            <video src="static/videos/stage_ours.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
-          </div>
+          <span style="font-size:0.8rem; color:var(--cinema-muted);">Switching step counts keeps the current playback timestamp.</span>
         </div>
-      </div>
-
-      <div class="video-case">
-        <div class="case-header">
-          <div class="case-title">Case 3</div>
-          <div class="case-prompt">Gwen Stacy reading a book, watercolor painting.</div>
-        </div>
-        <div class="video-grid">
-          <div class="video-cell">
-            <div class="video-label">Causal Forcing</div>
-            <video src="static/videos/reading_baseline.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+        <div class="dual-video-grid">
+          <div class="v-card">
+            <div class="v-card-head">
+              <span>Vanilla DMD</span>
+              <span class="v-badge-mono" id="sc-step-dmd-label">4-Step Euler</span>
+            </div>
+            <video id="sc-step-dmd" src="static/videos/sc_euler_4step_dmd.mp4" muted loop playsinline preload="metadata"></video>
           </div>
-          <div class="video-cell">
-            <div class="video-label ours">Salt</div>
-            <video src="static/videos/reading_ours.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+          <div class="v-card is-ours">
+            <div class="v-card-head">
+              <span>SC-DMD (Ours)</span>
+              <span class="v-badge-mono" id="sc-step-ours-label">4-Step Euler</span>
+            </div>
+            <video id="sc-step-scdmd" src="static/videos/sc_euler_4step_scdmd.mp4" muted loop playsinline preload="metadata"></video>
           </div>
         </div>
       </div>
 
-      <div class="video-case">
-        <div class="case-header">
-          <div class="case-title">Case 4</div>
-          <div class="case-prompt">Few big purple plums rotating on the turntable. water drops appear on the skin during rotation. isolated on the white background. close-up. macro</div>
-        </div>
-        <div class="video-grid">
-          <div class="video-cell">
-            <div class="video-label">Causal Forcing</div>
-            <video src="static/videos/plums_baseline.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
-          </div>
-          <div class="video-cell">
-            <div class="video-label ours">Salt</div>
-            <video src="static/videos/plums_ours.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
-          </div>
-        </div>
+      <div class="transport-bar">
+        <button type="button" class="t-btn" id="sc-play-btn"><i class="fas fa-pause"></i> Pause All</button>
+        <button type="button" class="t-btn" id="sc-restart-btn"><i class="fas fa-rotate-left"></i> Restart</button>
+        <button type="button" class="t-btn" id="sc-slow-btn"><i class="fas fa-gauge-simple-low"></i> 0.5&times;</button>
+        <input type="range" class="t-scrubber" id="sc-scrubber" min="0" max="1000" value="0" aria-label="Self-consistency matrix timeline">
+        <span class="t-time" id="sc-time">0.00s / 5.06s</span>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="section is-soft">
-    <div class="container wide">
-      <h2 class="section-title has-text-centered">Quantitative Results</h2>
-      <p class="section-subtitle has-text-centered">
-        Salt improves few-step video generation across image-to-video, short autoregressive, and long-horizon settings.
+<!-- Quantitative Results (Tabbed!) -->
+<section class="section" id="results">
+  <div class="container wide">
+    <div class="section-header">
+      <span class="section-kicker">05 / Quantitative Benchmarks</span>
+      <h2 class="section-title">Consistent Gains Across I2V, 5s AR &amp; 30s Long-Horizon Video</h2>
+      <p class="section-desc">
+        Higher is better across all metrics. <strong>Bold</strong> / <u>Underline</u> denote best / second-best per benchmark group.
       </p>
-      <div class="metric-grid">
-        <div class="metric-card">
-          <div class="metric-value">93.90</div>
-          <div class="metric-label">Best I2V Score on Wan 2.1 I2V 14B, 4 NFE</div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-value">85.08</div>
-          <div class="metric-label">VBench Total for Ours - Causal Forcing, 4 NFE</div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-value">79.27</div>
-          <div class="metric-label">VBench-Long Total for Ours - LongLive, 30-second rollouts</div>
-        </div>
-      </div>
+    </div>
 
-      <div class="table-block">
-        <div class="table-title">Table 1. VBench-I2V Results on Wan 2.1 14B</div>
-        <div class="table-wrap">
-          <table class="results-table">
-            <thead>
-              <tr>
-                <th>Method</th>
-                <th>NFE</th>
-                <th>I2V Score</th>
-                <th>Quality</th>
-                <th>Backg. Consist.</th>
-                <th>Motion Smooth.</th>
-                <th>Dynamic Degree</th>
-                <th>Imaging Quality</th>
-                <th>Temporal Flicker</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr class="group-row"><td colspan="9">Consistency distillation</td></tr>
-              <tr><td>PCM</td><td>8</td><td>93.63</td><td>78.52</td><td class="best">97.34</td><td>98.24</td><td>30.98</td><td>70.42</td><td class="best">97.67</td></tr>
-              <tr class="group-row"><td colspan="9">Distribution matching</td></tr>
-              <tr><td>DMD</td><td>4</td><td>93.09</td><td>78.89</td><td>92.79</td><td>97.99</td><td>58.46</td><td>70.35</td><td>95.21</td></tr>
-              <tr><td>LightX2V</td><td>4</td><td>93.50</td><td class="second">80.92</td><td>95.87</td><td>97.89</td><td class="second">60.33</td><td>71.67</td><td>96.30</td></tr>
-              <tr class="ours-row"><td>Ours</td><td>4</td><td class="best">93.90</td><td>80.86</td><td class="second">95.97</td><td class="best">98.37</td><td>52.85</td><td class="best">72.16</td><td class="second">97.41</td></tr>
-              <tr class="ours-row"><td>Ours-alpha</td><td>4</td><td class="second">93.88</td><td class="best">81.71</td><td>95.46</td><td class="second">98.30</td><td class="best">68.13</td><td class="second">72.08</td><td>96.48</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="table-note">Higher is better. Bold indicates best and underline indicates second best within the table.</p>
-      </div>
+    <div class="table-tabs" role="tablist" aria-label="Main quantitative benchmark tabs">
+      <button type="button" class="table-tab active" role="tab" aria-selected="true" data-res-tab="t2">
+        5-Second Video (Wan 2.1 &amp; AR Families)
+      </button>
+      <button type="button" class="table-tab" role="tab" aria-selected="false" data-res-tab="t1">
+        Wan 2.1 I2V 14B (VBench-I2V)
+      </button>
+      <button type="button" class="table-tab" role="tab" aria-selected="false" data-res-tab="t3">
+        30-Second Rollouts (VBench-Long)
+      </button>
+    </div>
 
-      <div class="table-block">
-        <div class="table-title">Table 2. VBench Results for 5-Second Video Generation</div>
-        <div class="table-wrap">
-          <table class="results-table">
+    <!-- Table 2 (Default: showcases 2-NFE > 4-NFE + 3 AR families!) -->
+    <div class="table-panel active" id="res-t2">
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="metrics-table">
             <thead>
               <tr>
                 <th>Model</th>
                 <th>#Params</th>
                 <th>Resolution</th>
                 <th>NFE</th>
-                <th>Total</th>
-                <th>Quality</th>
-                <th>Semantic</th>
+                <th>Total &uarr;</th>
+                <th>Quality &uarr;</th>
+                <th>Semantic &uarr;</th>
               </tr>
             </thead>
             <tbody>
-              <tr class="group-row"><td colspan="7">Diffusion models</td></tr>
-              <tr><td>rCM</td><td>1.3B</td><td>832 x 480</td><td>4</td><td>82.73</td><td>83.65</td><td class="best">79.04</td></tr>
-              <tr><td>DMD</td><td>1.3B</td><td>832 x 480</td><td>4</td><td>82.78</td><td>84.39</td><td>76.36</td></tr>
-              <tr><td>DMD</td><td>1.3B</td><td>832 x 480</td><td>2</td><td>82.41</td><td>83.49</td><td>78.06</td></tr>
-              <tr class="ours-row"><td>Ours (SC-DMD)</td><td>1.3B</td><td>832 x 480</td><td>4</td><td class="best">83.19</td><td class="best">84.42</td><td class="second">78.30</td></tr>
-              <tr class="ours-row"><td>Ours (SC-DMD)</td><td>1.3B</td><td>832 x 480</td><td>2</td><td>82.85</td><td>84.06</td><td>78.01</td></tr>
-              <tr class="group-row"><td colspan="7">Autoregressive models</td></tr>
-              <tr><td>CausVid</td><td>1.3B</td><td>832 x 480</td><td>4</td><td>81.20</td><td>84.05</td><td>69.80</td></tr>
-              <tr><td>Self Forcing</td><td>1.3B</td><td>832 x 480</td><td>4</td><td>84.20</td><td>84.74</td><td>82.05</td></tr>
-              <tr class="ours-row"><td>Ours - Self Forcing</td><td>1.3B</td><td>832 x 480</td><td>4</td><td>84.47</td><td>85.27</td><td>81.28</td></tr>
-              <tr><td>LongLive</td><td>1.3B</td><td>832 x 480</td><td>4</td><td>84.40</td><td>85.12</td><td>81.53</td></tr>
-              <tr class="ours-row"><td>Ours - LongLive</td><td>1.3B</td><td>832 x 480</td><td>4</td><td>84.93</td><td>85.41</td><td class="best">83.00</td></tr>
-              <tr><td>Causal Forcing</td><td>1.3B</td><td>832 x 480</td><td>4</td><td>84.62</td><td>85.41</td><td>81.47</td></tr>
-              <tr class="ours-row"><td>Ours - Causal Forcing</td><td>1.3B</td><td>832 x 480</td><td>4</td><td class="best">85.08</td><td class="best">85.96</td><td>81.59</td></tr>
-              <tr class="ours-row"><td>Ours - Causal Forcing</td><td>1.3B</td><td>832 x 480</td><td>2</td><td>84.80</td><td>85.63</td><td>81.49</td></tr>
+              <tr class="group-row"><td colspan="7">Autoregressive Models (Streaming Real-Time)</td></tr>
+              <tr><td>CausVid</td><td>1.3B</td><td>832 &times; 480</td><td>4</td><td>81.20</td><td>84.05</td><td>69.80</td></tr>
+              <tr><td>Self Forcing</td><td>1.3B</td><td>832 &times; 480</td><td>4</td><td>84.20</td><td>84.74</td><td>82.05</td></tr>
+              <tr class="ours-row"><td>Ours &mdash; Self Forcing</td><td>1.3B</td><td>832 &times; 480</td><td>4</td><td>84.47</td><td>85.27</td><td>81.28</td></tr>
+              <tr><td>LongLive</td><td>1.3B</td><td>832 &times; 480</td><td>4</td><td>84.40</td><td>85.12</td><td>81.53</td></tr>
+              <tr class="ours-row"><td>Ours &mdash; LongLive <span class="beat-pill">Best Semantic</span></td><td>1.3B</td><td>832 &times; 480</td><td>4</td><td>84.93</td><td>85.41</td><td class="best">83.00</td></tr>
+              <tr><td>Causal Forcing</td><td>1.3B</td><td>832 &times; 480</td><td>4</td><td>84.62</td><td>85.41</td><td>81.47</td></tr>
+              <tr class="ours-row"><td>Ours &mdash; Causal Forcing <span class="beat-pill">Overall SOTA</span></td><td>1.3B</td><td>832 &times; 480</td><td>4</td><td class="best">85.08</td><td class="best">85.96</td><td>81.59</td></tr>
+              <tr class="ours-row"><td>Ours &mdash; Causal Forcing (2-Step) <span class="beat-pill">Beats 4-NFE Baseline</span></td><td>1.3B</td><td>832 &times; 480</td><td>2</td><td class="second">84.80</td><td class="second">85.63</td><td>81.49</td></tr>
+
+              <tr class="group-row"><td colspan="7">Bidirectional Diffusion Models (Wan 2.1 T2V)</td></tr>
+              <tr><td>rCM</td><td>1.3B</td><td>832 &times; 480</td><td>4</td><td>82.73</td><td>83.65</td><td class="best">79.04</td></tr>
+              <tr><td>DMD</td><td>1.3B</td><td>832 &times; 480</td><td>4</td><td>82.78</td><td>84.39</td><td>76.36</td></tr>
+              <tr><td>DMD</td><td>1.3B</td><td>832 &times; 480</td><td>2</td><td>82.41</td><td>83.49</td><td>78.06</td></tr>
+              <tr class="ours-row"><td>Ours (SC-DMD)</td><td>1.3B</td><td>832 &times; 480</td><td>4</td><td class="best">83.19</td><td class="best">84.42</td><td class="second">78.30</td></tr>
+              <tr class="ours-row"><td>Ours (SC-DMD, 2-Step)</td><td>1.3B</td><td>832 &times; 480</td><td>2</td><td class="second">82.85</td><td>84.06</td><td>78.01</td></tr>
             </tbody>
           </table>
         </div>
-      </div>
-
-      <div class="table-block">
-        <div class="table-title">Table 3. VBench-Long Results for 30-Second Autoregressive Generation</div>
-        <div class="table-wrap">
-          <table class="results-table">
-            <thead>
-              <tr>
-                <th>Model</th>
-                <th>Total</th>
-                <th>Quality</th>
-                <th>Semantic</th>
-                <th>Subject Consist.</th>
-                <th>Temp. Flicker</th>
-                <th>Motion Smooth.</th>
-                <th>Dynamic Degree</th>
-                <th>Aesthetic Quality</th>
-                <th>Imaging Quality</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr class="group-row"><td colspan="10">Causal Forcing family</td></tr>
-              <tr><td>Causal Forcing</td><td>78.11</td><td class="best">82.57</td><td>60.25</td><td>96.29</td><td>95.47</td><td>97.67</td><td class="best">76.95</td><td>56.50</td><td>71.12</td></tr>
-              <tr class="ours-row"><td>Ours - Causal Forcing</td><td class="best">78.28</td><td>82.15</td><td class="best">62.77</td><td class="best">97.16</td><td class="best">96.95</td><td class="best">98.32</td><td>54.02</td><td class="best">57.42</td><td>70.99</td></tr>
-              <tr class="group-row"><td colspan="10">LongLive family</td></tr>
-              <tr><td>LongLive</td><td>79.03</td><td>82.82</td><td>63.88</td><td class="best">97.36</td><td>96.62</td><td>98.16</td><td>63.45</td><td>58.26</td><td class="best">70.90</td></tr>
-              <tr class="ours-row"><td>Ours - LongLive</td><td class="best">79.27</td><td class="best">82.90</td><td class="best">64.74</td><td>97.28</td><td class="best">96.92</td><td class="best">98.29</td><td class="best">63.68</td><td class="best">58.35</td><td>70.07</td></tr>
-            </tbody>
-          </table>
+        <div class="table-note">
+          <strong>Paper Table 2:</strong> Salt improves every autoregressive family (Self Forcing, LongLive, Causal Forcing) and bidirectional Wan 2.1 T2V. Notably, <strong>2-NFE Ours &mdash; Causal Forcing (84.80)</strong> surpasses the 4-NFE baseline (84.62) at half the sampling budget.
         </div>
       </div>
     </div>
-  </section>
 
-  <section class="section">
-    <div class="container wide">
-      <h2 class="section-title has-text-centered">Ablation Study</h2>
-      <p class="section-subtitle has-text-centered">
-        Ablations isolate the effect of self-consistency regularization and cache-aware autoregressive training.
-      </p>
-
-      <div class="table-block">
-        <div class="table-title">SC-DMD Ablation on Wan 2.1 T2V</div>
-        <div class="table-wrap">
-          <table class="results-table">
-            <thead>
-              <tr>
-                <th>Method</th>
-                <th>Quality</th>
-                <th>Semantic</th>
-                <th>Total</th>
-                <th>Spatial Rel.</th>
-                <th>Multi-Objects</th>
-                <th>Object Class</th>
-                <th>Imaging Q.</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td>DMD-8</td><td>84.05</td><td>76.50</td><td>82.54</td><td>67.13</td><td>78.98</td><td>93.47</td><td>65.46</td></tr>
-              <tr><td>DMD-4</td><td>84.39</td><td>76.36</td><td>82.78</td><td>69.49</td><td>79.37</td><td>93.23</td><td>64.73</td></tr>
-              <tr class="ours-row"><td>SC-DMD (Ours)</td><td class="best">84.42</td><td class="best">78.30</td><td class="best">83.19</td><td class="best">72.32</td><td class="best">85.72</td><td class="best">95.16</td><td class="best">66.40</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="table-block">
-        <div class="table-title">Rebuttal Ablation: SC-DMD vs. Shortcut-Style Alternatives</div>
-        <div class="table-wrap">
-          <table class="results-table">
-            <thead>
-              <tr>
-                <th>Method</th>
-                <th>Quality</th>
-                <th>Semantic</th>
-                <th>Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr class="group-row"><td colspan="4">SC vs. SC-DMD at 4 NFEs</td></tr>
-              <tr><td>SCFM</td><td>79.47</td><td>70.63</td><td>77.70</td></tr>
-              <tr><td>Naive DMD + SCFM</td><td>77.17</td><td>66.64</td><td>75.06</td></tr>
-              <tr><td>DMD-4</td><td>84.39</td><td>76.36</td><td>82.78</td></tr>
-              <tr class="ours-row"><td>SC-DMD</td><td class="best">84.76</td><td>77.77</td><td class="best">83.36</td></tr>
-              <tr class="group-row"><td colspan="4">Sensitivity to lambda_SC</td></tr>
-              <tr><td>lambda_SC = 0.4</td><td>84.40</td><td>78.11</td><td>83.27</td></tr>
-              <tr><td>lambda_SC = 1.0</td><td>84.21</td><td class="best">78.29</td><td>83.02</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="table-block">
-        <div class="table-title">Autoregressive Training Component Ablation on Causal Forcing</div>
-        <div class="table-wrap">
-          <table class="results-table">
+    <!-- Table 1: Wan 2.1 I2V 14B -->
+    <div class="table-panel" id="res-t1">
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="metrics-table">
             <thead>
               <tr>
                 <th>Method</th>
                 <th>NFE</th>
-                <th>Quality</th>
-                <th>Semantic</th>
-                <th>Total</th>
+                <th>I2V Score &uarr;</th>
+                <th>Quality &uarr;</th>
+                <th>Backg. Consist. &uarr;</th>
+                <th>Motion Smooth. &uarr;</th>
+                <th>Dynamic Degree &uarr;</th>
+                <th>Imaging Quality &uarr;</th>
+                <th>Temporal Flicker &uarr;</th>
               </tr>
             </thead>
             <tbody>
-              <tr class="group-row"><td colspan="5">4-NFE main ablation</td></tr>
-              <tr><td>Causal Forcing official baseline</td><td>4</td><td>85.41</td><td>81.47</td><td>84.62</td></tr>
-              <tr><td>CF + naive LSC</td><td>4</td><td>84.35</td><td>81.77</td><td>83.83</td></tr>
-              <tr><td>CF + mixed-step + LSC</td><td>4</td><td>85.91</td><td>81.48</td><td>85.02</td></tr>
-              <tr class="ours-row"><td>Ours (full)</td><td>4</td><td class="best">85.96</td><td class="best">81.59</td><td class="best">85.08</td></tr>
-              <tr class="group-row"><td colspan="5">2-NFE low-budget transfer</td></tr>
-              <tr><td>CF + mixed-step + LSC</td><td>2</td><td>85.62</td><td>80.65</td><td>84.63</td></tr>
-              <tr class="ours-row"><td>Ours (full)</td><td>2</td><td class="best">85.63</td><td class="best">81.49</td><td class="best">84.80</td></tr>
+              <tr class="group-row"><td colspan="9">Consistency Distillation</td></tr>
+              <tr><td>PCM</td><td>8</td><td>93.63</td><td>78.52</td><td class="best">97.34</td><td>98.24</td><td>30.98</td><td>70.42</td><td class="best">97.67</td></tr>
+              <tr class="group-row"><td colspan="9">Distribution Matching (4 NFE)</td></tr>
+              <tr><td>DMD</td><td>4</td><td>93.09</td><td>78.89</td><td>92.79</td><td>97.99</td><td>58.46</td><td>70.35</td><td>95.21</td></tr>
+              <tr><td>LightX2V</td><td>4</td><td>93.50</td><td class="second">80.92</td><td>95.87</td><td>97.89</td><td class="second">60.33</td><td>71.67</td><td>96.30</td></tr>
+              <tr class="ours-row"><td>Ours (Salt) <span class="beat-pill">Best I2V</span></td><td>4</td><td class="best">93.90</td><td>80.86</td><td class="second">95.97</td><td class="best">98.37</td><td>52.85</td><td class="best">72.16</td><td class="second">97.41</td></tr>
+              <tr class="ours-row"><td>Ours-&alpha; <span class="beat-pill">Best Quality &amp; Dynamic</span></td><td>4</td><td class="second">93.88</td><td class="best">81.71</td><td>95.46</td><td class="second">98.30</td><td class="best">68.13</td><td class="second">72.08</td><td>96.48</td></tr>
             </tbody>
           </table>
         </div>
-      </div>
-
-      <h3 class="subsection-title has-text-centered">Self-Consistency Across Euler Steps</h3>
-      <p class="section-subtitle has-text-centered">
-        SC-DMD keeps the generated structure more stable as Euler sampling uses 2, 4, and 8 denoising steps.
-      </p>
-
-      <div class="video-case">
-        <div class="case-header">
-          <div class="case-title">Euler 2-Step</div>
-          <div class="case-prompt">DMD vs SC-DMD under the same prompt and sampler.</div>
-        </div>
-        <div class="video-grid">
-          <div class="video-cell">
-            <div class="video-label">DMD</div>
-            <video src="static/videos/sc_euler_2step_dmd.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
-          </div>
-          <div class="video-cell">
-            <div class="video-label ours">SC-DMD</div>
-            <video src="static/videos/sc_euler_2step_scdmd.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
-          </div>
+        <div class="table-note">
+          <strong>Paper Table 1:</strong> VBench-I2V on 14B Wan 2.1 I2V. Salt outperforms 8-NFE PCM and 4-NFE DMD/LightX2V on I2V Score, Quality, Motion Smoothness, Dynamic Degree, and Imaging Quality.
         </div>
       </div>
-
-      <div class="video-case">
-        <div class="case-header">
-          <div class="case-title">Euler 4-Step</div>
-          <div class="case-prompt">Compositional regularization reduces structure drift in few-step rollouts.</div>
-        </div>
-        <div class="video-grid">
-          <div class="video-cell">
-            <div class="video-label">DMD</div>
-            <video src="static/videos/sc_euler_4step_dmd.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
-          </div>
-          <div class="video-cell">
-            <div class="video-label ours">SC-DMD</div>
-            <video src="static/videos/sc_euler_4step_scdmd.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
-          </div>
-        </div>
-      </div>
-
-      <div class="video-case">
-        <div class="case-header">
-          <div class="case-title">Euler 8-Step</div>
-          <div class="case-prompt">SC-DMD maintains cleaner visual details under longer composed denoising trajectories.</div>
-        </div>
-        <div class="video-grid">
-          <div class="video-cell">
-            <div class="video-label">DMD</div>
-            <video src="static/videos/sc_euler_8step_dmd.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
-          </div>
-          <div class="video-cell">
-            <div class="video-label ours">SC-DMD</div>
-            <video src="static/videos/sc_euler_8step_scdmd.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
-          </div>
-        </div>
-      </div>
-
     </div>
-  </section>
 
-  <section class="section">
-    <div class="container narrow">
+    <!-- Table 3: VBench-Long 30s -->
+    <div class="table-panel" id="res-t3">
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="metrics-table">
+            <thead>
+              <tr>
+                <th>Model (30s Rollout)</th>
+                <th>Total &uarr;</th>
+                <th>Quality &uarr;</th>
+                <th>Semantic &uarr;</th>
+                <th>Subject Consist. &uarr;</th>
+                <th>Temp. Flicker &uarr;</th>
+                <th>Motion Smooth. &uarr;</th>
+                <th>Dynamic Degree &uarr;</th>
+                <th>Aesthetic &uarr;</th>
+                <th>Imaging Q. &uarr;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group-row"><td colspan="10">Causal Forcing Family</td></tr>
+              <tr><td>Causal Forcing</td><td>78.11</td><td class="best">82.57</td><td>60.25</td><td>96.29</td><td>95.47</td><td>97.67</td><td class="best">76.95</td><td>56.50</td><td class="best">71.12</td></tr>
+              <tr class="ours-row"><td>Ours &mdash; Causal Forcing <span class="beat-pill">+2.52 Semantic</span></td><td class="best">78.28</td><td>82.15</td><td class="best">62.77</td><td class="best">97.16</td><td class="best">96.95</td><td class="best">98.32</td><td>54.02</td><td class="best">57.42</td><td>70.99</td></tr>
+              <tr class="group-row"><td colspan="10">LongLive Family</td></tr>
+              <tr><td>LongLive</td><td>79.03</td><td>82.82</td><td>63.88</td><td class="best">97.36</td><td>96.62</td><td>98.16</td><td>63.45</td><td>58.26</td><td class="best">70.90</td></tr>
+              <tr class="ours-row"><td>Ours &mdash; LongLive <span class="beat-pill">Best 30s Total</span></td><td class="best">79.27</td><td class="best">82.90</td><td class="best">64.74</td><td>97.28</td><td class="best">96.92</td><td class="best">98.29</td><td class="best">63.68</td><td class="best">58.35</td><td>70.07</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-note">
+          <strong>Paper Table 3:</strong> VBench-Long 30-second autoregressive rollouts. Cache-aware training improves temporal flicker, motion smoothness, aesthetics, and semantic coherence over long horizons.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Ablation Studies (Tabbed & Cleaned!) -->
+<section class="section is-soft" id="ablations">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-kicker">06 / Ablation Studies</span>
+      <h2 class="section-title">Dissecting Semigroup Regularization &amp; Cache-Aware Rollouts</h2>
+      <p class="section-desc">
+        Controlled ablations isolate SC-DMD's compositional gains, compare against shortcut-style objectives, and validate each cache-aware autoregressive component.
+      </p>
+    </div>
+
+    <div class="table-tabs" role="tablist" aria-label="Ablation study tabs">
+      <button type="button" class="table-tab active" role="tab" aria-selected="true" data-abl-tab="sc">
+        SC-DMD on Wan 2.1 T2V
+      </button>
+      <button type="button" class="table-tab" role="tab" aria-selected="false" data-abl-tab="ar">
+        AR Cache-Aware Components
+      </button>
+      <button type="button" class="table-tab" role="tab" aria-selected="false" data-abl-tab="shortcut">
+        vs. Shortcut Baselines &amp; &lambda;<sub>SC</sub>
+      </button>
+    </div>
+
+    <!-- Ablation 1: SC-DMD on Wan 2.1 -->
+    <div class="table-panel active" id="abl-sc">
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="metrics-table">
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Quality &uarr;</th>
+                <th>Semantic &uarr;</th>
+                <th>Total &uarr;</th>
+                <th>Spatial Rel. &uarr;</th>
+                <th>Multi-Objects &uarr;</th>
+                <th>Object Class &uarr;</th>
+                <th>Imaging Q. &uarr;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>DMD-8 (8-step grid)</td><td>84.05</td><td>76.50</td><td>82.54</td><td>67.13</td><td>78.98</td><td>93.47</td><td>65.46</td></tr>
+              <tr><td>DMD-4 (4-step grid)</td><td>84.39</td><td>76.36</td><td>82.78</td><td>69.49</td><td>79.37</td><td>93.23</td><td>64.73</td></tr>
+              <tr class="ours-row"><td>SC-DMD (Ours) <span class="beat-pill">+6.35 Multi-Obj</span></td><td class="best">84.42</td><td class="best">78.30</td><td class="best">83.19</td><td class="best">72.32</td><td class="best">85.72</td><td class="best">95.16</td><td class="best">66.40</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-note">
+          Increasing vanilla DMD from 4 to 8 steps degrades Quality (84.39 &rarr; 84.05) due to the compositionality deficit; adding SC-DMD unlocks consistent gains across every semantic and spatial metric.
+        </div>
+      </div>
+    </div>
+
+    <!-- Ablation 2: AR Components -->
+    <div class="table-panel" id="abl-ar">
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="metrics-table">
+            <thead>
+              <tr>
+                <th>Configuration (Causal Forcing Backbone)</th>
+                <th>NFE</th>
+                <th>Quality &uarr;</th>
+                <th>Semantic &uarr;</th>
+                <th>Total &uarr;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group-row"><td colspan="5">4-NFE Component Progression</td></tr>
+              <tr><td>Causal Forcing official baseline</td><td>4</td><td>85.41</td><td>81.47</td><td>84.62</td></tr>
+              <tr><td>CF + naive <i>L</i><sub>SC</sub> (fixed step)</td><td>4</td><td>84.35</td><td>81.77</td><td>83.83</td></tr>
+              <tr><td>CF + mixed-step rollout + <i>L</i><sub>SC</sub></td><td>4</td><td>85.91</td><td>81.48</td><td>85.02</td></tr>
+              <tr class="ours-row"><td>Ours (full: + cache-aware <i>L</i><sub>align</sub>)</td><td>4</td><td class="best">85.96</td><td class="best">81.59</td><td class="best">85.08</td></tr>
+              <tr class="group-row"><td colspan="5">2-NFE Low-Budget Transfer</td></tr>
+              <tr><td>CF + mixed-step rollout + <i>L</i><sub>SC</sub></td><td>2</td><td>85.62</td><td>80.65</td><td>84.63</td></tr>
+              <tr class="ours-row"><td>Ours (full: + cache-aware <i>L</i><sub>align</sub>) <span class="beat-pill">+0.84 Semantic</span></td><td>2</td><td class="best">85.63</td><td class="best">81.49</td><td class="best">84.80</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-note">
+          Applying naive <i>L</i><sub>SC</sub> on a single fixed step hurts AR quality (84.62 &rarr; 83.83); pairing mixed-step rollouts with cache-aware relational alignment delivers the strongest gains at both 4 NFE and 2 NFE.
+        </div>
+      </div>
+    </div>
+
+    <!-- Ablation 3: Shortcut & Lambda_SC -->
+    <div class="table-panel" id="abl-shortcut">
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="metrics-table">
+            <thead>
+              <tr>
+                <th>Method / Hyperparameter</th>
+                <th>Quality &uarr;</th>
+                <th>Semantic &uarr;</th>
+                <th>Total &uarr;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group-row"><td colspan="4">SC-DMD vs. Shortcut-Style Objectives (4 NFE)</td></tr>
+              <tr><td>SCFM (Shortcut Flow Matching)</td><td>79.47</td><td>70.63</td><td>77.70</td></tr>
+              <tr><td>Naive DMD + SCFM (misaligned grids)</td><td>77.17</td><td>66.64</td><td>75.06</td></tr>
+              <tr><td>DMD-4</td><td>84.39</td><td>76.36</td><td>82.78</td></tr>
+              <tr class="ours-row"><td>SC-DMD (Ours, aligned training grid)</td><td class="best">84.76</td><td>77.77</td><td class="best">83.36</td></tr>
+              <tr class="group-row"><td colspan="4">Sensitivity to Regularization Weight &lambda;<sub>SC</sub></td></tr>
+              <tr><td>&lambda;<sub>SC</sub> = 0.4</td><td>84.40</td><td>78.11</td><td>83.27</td></tr>
+              <tr><td>&lambda;<sub>SC</sub> = 1.0</td><td>84.21</td><td class="best">78.29</td><td>83.02</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-note">
+          Pure shortcut training suffers from mode averaging on video (77.70), and naively combining DMD with misaligned SCFM grids causes conflicting gradients (75.06). Aligned-grid SC-DMD is robust across &lambda;<sub>SC</sub> &isin; [0.4, 1.0].
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BibTeX -->
+<section class="section" id="bibtex">
+  <div class="container narrow">
+    <div class="section-header">
+      <span class="section-kicker">07 / Citation</span>
       <h2 class="section-title">BibTeX</h2>
-      <div class="bibtex-box">
-<pre>@article{ge2026salt,
-  title={Salt: Self-consistent distribution matching with cache-aware training for fast video generation},
-  author={Ge, Xingtong and Zhang, Yi and Huang, Yushi and He, Dailan and Wang, Xiahong and Ma, Bingqi and Song, Guanglu and Liu, Yu and Zhang, Jun},
-  journal={arXiv preprint arXiv:2604.03118},
-  year={2026}
-}</pre>
-      </div>
     </div>
-  </section>
 
-  <footer class="footer">
-    <div class="container has-text-centered">
-      <p>
-        Project page for <a href="https://github.com/XingtongGe/Salt" target="_blank">Salt</a>.
-        Template adapted from academic project page layouts including Nerfies-style pages.
-      </p>
+    <div class="bibtex-card">
+      <div class="bibtex-bar">
+        <span>ECCV 2026 &middot; BibTeX</span>
+        <button type="button" class="copy-btn" id="copy-bibtex-btn">
+          <i class="far fa-copy"></i> Copy BibTeX
+        </button>
+      </div>
+<pre id="bibtex-code">@inproceedings{ge2026salt,
+  title     = {Salt: Self-Consistent Distribution Matching with Cache-Aware Training for Fast Video Generation},
+  author    = {Xingtong Ge and Yi Zhang and Yushi Huang and Dailan He and Xiahong Wang and Bingqi Ma and Guanglu Song and Yu Liu and Jun Zhang},
+  booktitle = {European Conference on Computer Vision (ECCV)},
+  year      = {2026}
+}</pre>
     </div>
-  </footer>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <div class="container">
+    <p>
+      <strong>Salt</strong> &middot; ECCV 2026 &middot;
+      <a href="https://arxiv.org/abs/2604.03118" target="_blank" rel="noopener noreferrer">arXiv:2604.03118</a> &middot;
+      <a href="https://github.com/XingtongGe/Salt" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </p>
+    <p style="font-size:0.82rem; opacity:0.82;">
+      Related DMD Series:
+      <a href="https://xingtongge.github.io/SenseFlow-page/" target="_blank" rel="noopener noreferrer">SenseFlow (ICLR 2026)</a> &middot;
+      <a href="../Saltpp/">Salt++ (Streaming Multimodal)</a> &middot;
+      <a href="#top">Back to top &uarr;</a>
+    </p>
+  </div>
+</footer>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Figure preview">
+  <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close preview">
+    <i class="fas fa-times"></i>
+  </button>
+  <img class="lightbox-img" id="lightbox-img" alt="Figure preview">
+  <div class="lightbox-caption">
+    <span class="lb-meta" id="lightbox-meta"></span>
+    <span id="lightbox-text"></span>
+  </div>
+</div>
+
+<script src="static/js/app.js"></script>
 </body>
 </html>
