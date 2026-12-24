@@ -179,7 +179,8 @@ redirect_from:
           <a class="timeline__org" href="https://vivix.ai/" target="_blank" rel="noopener">Vivix AI</a>
           <span class="timeline__date">Sep 2025 – Aug 2026</span>
         </div>
-        <div class="timeline__role">Research Intern</div>
+        <div class="timeline__role">Research Intern (Early Team Member)</div>
+        <p class="timeline__desc">Core contributor to streaming generation training for <a href="https://vivix.ai/model/vivix-a1" target="_blank" rel="noopener">Vivix-A1</a>, working on few&#8209;step distillation and real&#8209;time autoregressive post&#8209;training (Salt, Salt++).</p>
       </div>
     </li>
     <li class="timeline__item timeline__item--multi">
